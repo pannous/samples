@@ -3,15 +3,15 @@
 # Classic data structure with insert, search, traverse
 
 # trees are values: insert returns the tree with the value added; an empty tree is ø
-type Tree {
+class Tree {
 	value: int
-	left?
-	right?
+	left: Tree?
+	right: Tree?
 }
 
-node(value) := Tree { value: value }
+node(value: int): Tree := Tree(value, ø, ø)
 
-insert(tree, value) := {
+insert(tree: Tree?, value: int): Tree := {
 	if tree == ø { return node(value) }
 	if value < tree.value {
 		tree.left = insert(tree.left, value)
@@ -21,29 +21,29 @@ insert(tree, value) := {
 	return tree
 }
 
-search(tree, value) := {
+search(tree: Tree?, value: int): bool := {
 	if tree == ø { return false }
 	if value == tree.value { return true }
 	if value < tree.value { return search(tree.left, value) }
 	return search(tree.right, value)
 }
 
-inorder(tree) := {
+inorder(tree: Tree?): list<int> := {
 	if tree == ø { return [] }
 	return inorder(tree.left) + [tree.value] + inorder(tree.right)
 }
 
-preorder(tree) := {
+preorder(tree: Tree?): list<int> := {
 	if tree == ø { return [] }
 	return [tree.value] + preorder(tree.left) + preorder(tree.right)
 }
 
-height(tree) := {
+height(tree: Tree?): int := {
 	if tree == ø { return 0 }
 	return 1 + max(height(tree.left), height(tree.right))
 }
 
-print_tree(tree, prefix, is_left) := {
+print_tree(tree: Tree?, prefix: text, is_left: bool) := {
 	if tree == ø { return }
 	print prefix + (if is_left then "├── " else "└── ") + tree.value
 	new_prefix = prefix + (if is_left then "│   " else "    ")
