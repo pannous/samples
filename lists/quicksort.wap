@@ -2,7 +2,8 @@
 # Quicksort implementation
 # Classic divide-and-conquer sorting
 
-quicksort(arr) := {
+use random
+quicksort(arr: list<int>): list<int> := {
 	if arr.length <= 1 : return arr
 
 	pivot = arr[arr.length /! 2]
@@ -14,7 +15,7 @@ quicksort(arr) := {
 }
 
 # Partitioning version (Lomuto): swap changes arr in place (lists are shared); it also returns the list
-quicksort_partitioned(arr, lo, hi) := {
+quicksort_partitioned(arr: list<int>, lo: int, hi: int): list<int> := {
 	if lo >= hi { return arr }
 
 	pivot = arr[hi]
@@ -31,7 +32,7 @@ quicksort_partitioned(arr, lo, hi) := {
 	return quicksort_partitioned(arr, i + 1, hi)
 }
 
-swap(arr, i, j) := {
+swap(arr: list<int>, i: int, j: int): list<int> := {
 	temp = arr[i]
 	arr[i] = arr[j]
 	arr[j] = temp
@@ -44,7 +45,7 @@ print "Original: " + text(numbers)
 print "Sorted:   " + text(quicksort(numbers))
 
 # Benchmark
-large = (0..100).map(_ => random(1000)) # list variables are arrays: 1000 elements sort in about a second; map stays here: the random number ignores each item, so there is nothing to broadcast
+large = (0..100).map(_ => random(0 to 999)) # list variables are arrays: 1000 elements sort in about a second; map stays here: the random number ignores each item, so there is nothing to broadcast
 start = clock()
 sorted = quicksort_partitioned(large, 0, large.length - 1)
 elapsed = clock() - start
