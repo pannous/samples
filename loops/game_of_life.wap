@@ -14,8 +14,8 @@ cell(x, y) := { return grid#(y * width + x + 1) }
 
 # Initialize with glider
 spawn_glider(x, y) := {
-	for (dx, dy) in [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)] {
-		grid#((y + dy) * width + x + dx + 1) = true
+	for step in [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]] {
+		grid#((y + step#2) * width + x + step#1 + 1) = true
 	}
 }
 
@@ -59,9 +59,9 @@ render() := {
 
 main := {
 	# Main loop: a few generations instead of forever; each one is drawn over the last:
-	# clear() clears the terminal and puts the cursor back at its top left (the playground shows frames alike)
+	# clear_screen() clears the terminal and puts the cursor back at its top left (the playground shows frames alike)
 	for generation in 0 to generations {
-		clear()
+		clear_screen()
 		print "generation ${generation}"
 		render()
 		if generation < generations {
