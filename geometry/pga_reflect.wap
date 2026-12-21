@@ -4,6 +4,7 @@
 use pga
 use pga_draw
 use draw
+use color
 canvas(480, 360)
 orbit(2.1, 0.45) # looking along the mirror, so the two lie either side of it
 
