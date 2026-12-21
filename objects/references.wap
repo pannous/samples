@@ -1,5 +1,6 @@
 #!/usr/bin/env warp
 # Instances and maps are shared, not copied: two names can hold the same object
+use tests
 
 class Account {
 	owner: text

@@ -2,6 +2,7 @@
 # Timers: `on every …` runs its block at each period once the program's main is done, natively as in the page
 
 use timers
+use units
 ticks = 0
 on every(200ms) {
 	ticks += 1
