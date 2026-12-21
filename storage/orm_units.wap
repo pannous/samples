@@ -2,6 +2,7 @@
 # A field typed with a unit holds a quantity; stored, its column keeps the unit (NUMERIC km), so a
 # class changed to `distance: m` keeps every distance, and a change to another quantity is a loud error. An optional unit
 # field (`climb: m?`) is a nullable column: a run may have no climb (ø).
+use storage
 
 class Run{distance: km; note: text; climb: m?}
 stored runs: [Run]

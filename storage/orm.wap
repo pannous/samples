@@ -5,6 +5,8 @@
 class Team{name: text; players: [Person]}
 class Person{name: text; age: int; team: Team?}
 
+use storage
+
 # registering a list of a class from the database makes it a table, with an implicit id per row;
 stored teams: [Team]
 stored people: [Person]
@@ -15,8 +17,8 @@ if count(people) == 0 {
 	people.add(Person("Cy", 41))
 }
 
-# a filter is SQL where SQL says the same; the fields of each row can be named bare
-grown = people where age > 18
+# a filter is SQL where SQL says the same
+grown = people where it.age > 18
 print "grown: " + count(grown)
 
 # a word can be an operator: `3 divides 12` calls it with d = 3 and n = 12
