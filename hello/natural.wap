@@ -57,9 +57,7 @@ for each item in basket {
 mail("Hello", "user@example.com")
 
 # General filtering, sorting and slicing compose without a phrase-specific lowering pass
-result = (numbers where it > 0)
-	.sort(by: it => abs(it))
-	.slice(0, 10)
+result = (numbers where it > 0).sort(by: it => abs(it)).slice(0, 10)
 
 # Named arguments for clarity
 create_user(
