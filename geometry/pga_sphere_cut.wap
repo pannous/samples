@@ -4,6 +4,7 @@
 use pga
 use pga_draw
 use draw
+use color
 canvas(480, 360)
 
 ball = sphere(point(1, 0.5, 1), 1.3)
