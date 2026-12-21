@@ -19,8 +19,8 @@ print mine.balance
 
 # === asks: the same object? == asks: equal values?
 test mine === ours
-print backup == mine
-print copy(mine) == mine
+print(backup == mine)
+print(copy(mine) == mine)
 
 # copy() goes deep; copy(x, shallow: true) shares what the object holds
 class Team { name: text; members: list<text> }
