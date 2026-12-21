@@ -42,7 +42,7 @@ test ([3 1 2] | sort) == [1 2 3]
 ages = {"ann": 31, "bob": 42}
 test ages["bob"] == 42
 products = 0
-for (a, b) in [(1, 2), (3, 4)] { products += a * b }
+for pair in [[1, 2], [3, 4]] { products += pair#1 * pair#2 }
 test products == 14
 
 # ---- functions: definitions, implicit it, lambdas, closures, recursion
