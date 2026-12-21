@@ -1,7 +1,7 @@
 #!/usr/bin/env warp
 # N-Queens: count placements of n mutually non-attacking queens (backtracking)
-fn is_safe(queens, row, col) {
-	for r in range(row) {
+def is_safe(queens, row, col) {
+	for r in 0..row {
 		c = queens[r]
 		if c == col or abs(c - col) == row - r {
 			return false
@@ -10,10 +10,10 @@ fn is_safe(queens, row, col) {
 	return true
 }
 
-fn place(queens, row, n) {
+def place(queens: list<int>, row: int, n: int) as int {
 	if row == n { return 1 }
 	count = 0
-	for col in range(n) {
+	for col in 0..n {
 		if is_safe(queens, row, col) {
 			queens[row] = col
 			count += place(queens, row + 1, n)
@@ -22,14 +22,14 @@ fn place(queens, row, n) {
 	return count
 }
 
-fn count_queens(n) {
-	# warp: `[0] * n` is refused as ambiguous (repeat or multiply?); repeating a list is `n times [0]`
-	board = n times [0]
+def count_queens(n) {
+	# `[0] * n` is refused as ambiguous (repeat or multiply?)
+	board = [0 for i in 0..n]
 	return place(board, 0, n)
 }
 
 # Towers of Hanoi: number of moves to shift n disks from one peg to another
-fn hanoi(n, from, to, via) {
+def hanoi(n: int, from: text, to: text, via: text) as int {
 	if n == 0 { return 0 }
 	return hanoi(n - 1, from, via, to) + 1 + hanoi(n - 1, via, to, from)
 }
