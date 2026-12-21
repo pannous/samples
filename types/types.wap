@@ -3,43 +3,38 @@
 # Structural typing with optional annotations
 
 # Simple type alias
-type Age < int
-type Name < string
+type Age = int
+type Name = text
 
 # Record type (struct-like)
-type Person: {
+class Person {
 	name: Name
 	age: Age
-	email: string?  // optional field
+	email: text?  // optional field
 }
 
 # Enum/variant type
-type Color: red | green | blue | rgb(int, int, int)
+enum Color { red, green, blue, rgb(r: int, g: int, b: int) }
 
 # Generic type
-type List[T]: {
-	items: [T]
-	length: int
-}
+enum Stack<T> { empty, item(first: T, rest: Stack<T>) }
 
-# Function type
-type Predicate[T] = T -> bool
-type BinaryOp[T] = (T, T) -> T
+# Function types
+type Predicate = (int) -> bool
+type BinaryOp = (int, int) -> int
 
 # Union types: each case carries its own data, or none
-type Weather = sunny | rain(mm: int) | snow(cm: int)
+enum Weather { sunny, rain(mm: int), snow(cm: int) }
 
 # Instantiation
-alice = Person {
-	name: "Alice"
-	age: 30
-}
+alice = Person(name: "Alice", age: 30, email: "alice@example.com")
+print alice.name
 
 # Pattern matching on types
-color = rgb(1, 2, 3)
+color = Color.rgb(1, 2, 3)
 match color {
 	red => print "It's red"
 	green => print "It's green"
 	blue => print "It's blue"
-	rgb(r, g, b) => print "RGB: " + r + ", " + g + ", " + b
+	rgb(r, g, b) => print "RGB: \(r), \(g), \(b)"
 }
