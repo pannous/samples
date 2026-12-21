@@ -64,7 +64,7 @@ while i < 4 { i += 1; total += i }
 test total == 10
 test (if total > 5 then "big" else "small") == "big"
 test (try { [1]#5 } else { "caught" }) == "caught"
-test switch 3 {1: "one" 3: "three" default: "many"} == "three"
+test (switch 3 {1: "one"; 3: "three"; default: "many"}) == "three"
 test 5 is int
 
 # ---- classes and inheritance
