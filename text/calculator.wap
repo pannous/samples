@@ -19,26 +19,28 @@ is_letter_text(c) := c >= "a" and c <= "z"
 
 parse_expr(): float := {
 	left = parse_term()
-	while true {
+	skip_spaces()
+	while peek() in ["+", "-"] {
+		op = advance()
+		if op == "+" { left = left + parse_term() }
+		else { left = left - parse_term() }
 		skip_spaces()
-		op = peek()
-		if op == "+" { advance(); left = left + parse_term() }
-		else if op == "-" { advance(); left = left - parse_term() }
-		else { return left }
 	}
+	left
 }
 
 parse_term(): float := {
 	left = parse_factor()
-	while true {
+	skip_spaces()
+	while peek() in ["*", "/", "%", "^"] {
+		op = advance()
+		if op == "*" { left = left * parse_factor() }
+		else if op == "/" { left = left / parse_factor() }
+		else if op == "%" { left = left % parse_factor() }
+		else { left = left ^ parse_factor() }
 		skip_spaces()
-		op = peek()
-		if op == "*" { advance(); left = left * parse_factor() }
-		else if op == "/" { advance(); left = left / parse_factor() }
-		else if op == "%" { advance(); left = left % parse_factor() }
-		else if op == "^" { advance(); left = left ^ parse_factor() }
-		else { return left }
 	}
+	left
 }
 
 apply(name, arg) := {
