@@ -45,7 +45,8 @@ visualize(grid) := {
 main() := {
 	grid = []
 	for i in 0..size * size { grid.push(0) }
-	for (r, c) in [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)] {
+	for cell in [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)] {
+		r, c = cell
 		grid[r * size + c] = 1
 	}
 
