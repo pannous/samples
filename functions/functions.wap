@@ -39,14 +39,10 @@ reduce(list, fn: function, initial) := {
 numbers = [1, 2, 3, 4, 5]
 
 # Method chaining style: square applies to all numbers (broadcasting, no map needed)
-result = (square all numbers)
-	.filter(x => x > 5)
-	.reduce((a, b) => a + b, 0)
+result = (square all numbers).filter(x => x > 5).reduce((a, b) => a + b, 0)
 
-# Pipeline operator style
-result = (square numbers)
-	|> filter(x => x > 5)
-	|> sum
+# Nested calls read inside out
+result = sum(filter(square numbers, x => x > 5))
 
 # Partial application
 increment = add(1, _)  # partial: increment(x) = add(1, x)
