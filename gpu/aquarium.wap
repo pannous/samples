@@ -252,7 +252,7 @@ show_school(t) := {
 	mesh = madai_mesh()
 	span = (1 / mesh.frequency) / fish_phases
 	posed = fish_pose(mesh, [t + k * span for k in 0..fish_phases])
-	frames: [vec4] = float[2 * fish_count]
+	frames: [vec4] = 2 * fish_count * float
 	for i in 0..fish_count {
 		place = fish_place(i, t)
 		heading = fish_heading(i, t)

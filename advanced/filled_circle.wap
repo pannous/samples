@@ -4,7 +4,7 @@ height=window.height
 width=window.width
 radius = min(width,height)/3
 center = {y:height / 2, x:width/2}
-surface = int[height * width]
+surface = height * width * int
 for y in 0..height {
 	for x in 0..width {
 		surface[y * width + x] =  (y - center.y) ^ 2 + (x - center.x) ^ 2 < radius ^ 2 

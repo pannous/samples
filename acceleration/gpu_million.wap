@@ -3,7 +3,7 @@
 # no shader text, no explicit GPU call; without a GPU adapter the same line runs on the CPU
 n = 1000000
 started = clock()
-xs = float[n]
+xs = n * float
 for i in 1 to n { xs#i = i }
 made = clock()
 doubled = xs.map(x => x * 2) @gpu
