@@ -2,8 +2,10 @@
 # Where does this ray hit the plane? A ray from start through a second point, joined into a line (⋎), meets the
 # ground (⋏) in a point; the ray reaches it when it lies ahead of the start (card pga-visualization, lib/pga_draw.warp)
 use pga
+use geometry
 use pga_draw
 use draw
+use color
 canvas(480, 360)
 zoom(40)
 
