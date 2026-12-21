@@ -15,7 +15,7 @@ C-301,Cardboard box L,Dock,150,120,50"
 cents(n: int) as text := {
 	t = text(n)
 	while #t < 3 { t = "0" + t }
-	t[0..<#t - 2] + "." + t[#t - 2..<#t]
+	t[0 ..< #t - 2] + "." + t[#t - 2 ..< #t]
 }
 
 rows = csv_maps(stock)
