@@ -1,8 +1,9 @@
 #!/usr/bin/env warp
 # Timers: `on every …` runs its block at each period once the program's main is done, natively as in the page
 
+use timers
 ticks = 0
-on every 200 ms {
+on every(200ms) {
 	ticks += 1
 	print "tick " + ticks
 	# a run with a timer goes on until it ends itself
