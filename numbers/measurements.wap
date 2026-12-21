@@ -1,5 +1,6 @@
 #!/usr/bin/env warp
 # Measurements with uncertainty: x ± r is an interval that flows through arithmetic
+use uncertain
 # the tolerance written with its unit, so 0.3 can't read as a share of the value
 length = 6.0m ± 0.3m
 width = 2.0m ± 0.2m
@@ -7,9 +8,9 @@ area = length * width
 print "area: " + text(area)
 print "range: " + text(area.low) + " to " + text(area.high)
 
-# a comparison answers only when the whole interval agrees
-big = area certainly > 10m²
-maybe_huge = area possibly > 14m²
+# a comparison answers yes only when the whole interval agrees; possibly_greater when some of it does
+big = area > 10m²
+maybe_huge = possibly_greater(area, 14m²)
 if big then print "certainly more than 10 m²"
 if maybe_huge then print "possibly more than 14 m²"
 
