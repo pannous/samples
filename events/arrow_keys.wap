@@ -1,6 +1,9 @@
 #!/usr/bin/env warp
 # Hold the arrow keys to move the dot, two at once diagonally; Escape ends (in the playground: click the canvas first)
 use draw
+use frames
+use keys
+use color
 canvas(320, 240)
 x = 160
 y = 120
