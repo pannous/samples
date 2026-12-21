@@ -6,18 +6,18 @@ repeats(n: int, block) := {
 	}
 }
 
-repeats 3{
+repeats 3 {
 	print "Hello"
 }
 
 # ^^ That was just a demonstration. It was already built in:
-3 times{
+3 times {
 	print "Hi"
 }
 
-# the count words are one line each, a block parameter handed on to `times`
-twice(body: block) := 2 times body
-thrice(body: block) := 3 times body
+# the count words are one line each, a block parameter handed on to `repeats`
+twice(body: block) := repeats(2, body)
+thrice(body: block) := repeats(3, body)
 twice { print "Ho" }
 thrice {
 	print "Hip"
