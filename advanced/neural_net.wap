@@ -1,78 +1,51 @@
-#!/usr/bin/env warp
-# Simple Neural Network
-# XOR problem solver
-use matrix
+#!/usr/bin/env wap
+# A small neural network learns XOR: 2 inputs, 4 hidden neurons and 1 output, trained by backpropagation
+use math
+use random
+INPUTS = 2
+HIDDEN = 4
+LEARNING_RATE = 0.5
+EPOCHS = 10000
 
-sigmoid(x) := 1.0 / (1.0 + exp(-x))
-sigmoid_derivative(x) := x * (1.0 - x)
+sigmoid(x: float): float := 1.0 / (1.0 + exp(-x))
+# the sigmoid's slope where its value is y
+slope(y: float): float := y * (1.0 - y)
 
-# 2 inputs, 4 hidden, 1 output; seeded, every run learns alike
-random_seed(42)
-# hyperparameters
-learning_rate = 0.5
-epochs = 10000
-weight() := { random() * 2 - 1 }
-hidden_weights = matrix(2, 4, weight)
-output_weights = matrix(4, 1, weight)
-hidden_bias = [weight() for j in 0..4]
-output_bias = weight()
+class Network { hidden_weights: list<list<float>>, hidden_bias: list<float>, output_weights: list<float>, output_bias: float }
+# what one input makes of the network: the hidden neurons' values and the output
+class Activation { hidden: list<float>, output: float }
+class Example { input: list<float>, target: float }
 
-forward(input) := {
-	hidden = []
-	for j in 0..4 {
-		total = hidden_bias[j]
-		for i in 0..2 :
-			total = total + input[i] * hidden_weights[i][j]
-		hidden.push(sigmoid(total))
+# seeded, every run learns alike
+seed(42)
+weight(): float := random() * 2 - 1
+weights(n: int): list<float> := [weight() for j in 0 .. n]
+net = Network([weights(HIDDEN) for i in 0 .. INPUTS], weights(HIDDEN), weights(HIDDEN), weight())
+
+forward(net: Network, input: list<float>): Activation := {
+	hidden = [sigmoid(net.hidden_bias[j] + sum([input[i] * net.hidden_weights[i][j] for i in 0 .. INPUTS])) for j in 0 .. HIDDEN]
+	Activation(hidden, sigmoid(net.output_bias + sum([hidden[j] * net.output_weights[j] for j in 0 .. HIDDEN])))
+}
+
+# one step down the error's slope for one example
+train(net: Network, example: Example) := {
+	seen = forward(net, example.input)
+	output_delta = (example.target - seen.output) * slope(seen.output)
+	hidden_deltas = [output_delta * net.output_weights[j] * slope(seen.hidden[j]) for j in 0 .. HIDDEN]
+	for j in 0 .. HIDDEN {
+		net.output_weights[j] += LEARNING_RATE * output_delta * seen.hidden[j]
+		net.hidden_bias[j] += LEARNING_RATE * hidden_deltas[j]
+		for i in 0 .. INPUTS { net.hidden_weights[i][j] += LEARNING_RATE * hidden_deltas[j] * example.input[i] }
 	}
-
-	output_sum = output_bias
-	for j in 0..4 :
-		output_sum = output_sum + hidden[j] * output_weights#(j + 1)#1
-	return hidden, sigmoid(output_sum)
+	net.output_bias += LEARNING_RATE * output_delta
 }
 
-train(input, target) := {
-	global hidden_weights, output_weights, hidden_bias, output_bias
-	(hidden, output) = forward(input)
-
-	output_error = target - output
-	output_delta = output_error * sigmoid_derivative(output)
-
-	hidden_errors = []
-	for j in 0..4 :
-		hidden_errors.push(output_delta * output_weights#(j + 1)#1)
-
-	for j in 0..4 :
-		output_weights#(j + 1)#1 = output_weights#(j + 1)#1 + learning_rate * output_delta * hidden[j]
-
-	output_bias = output_bias + learning_rate * output_delta
-
-	for j in 0..4 {
-		delta = hidden_errors[j] * sigmoid_derivative(hidden[j])
-		for i in 0..2 :
-			hidden_weights[i][j] = hidden_weights[i][j] + learning_rate * delta * input[i]
-		hidden_bias[j] = hidden_bias[j] + learning_rate * delta
-	}
+examples = [Example([0.0, 0.0], 0.0), Example([0.0, 1.0], 1.0), Example([1.0, 0.0], 1.0), Example([1.0, 1.0], 0.0)]
+for epoch in 1 to EPOCHS {
+	for example in examples { train(net, example) }
 }
 
-# XOR training data
-examples = [
-	([0, 0], 0)
-	([0, 1], 1)
-	([1, 0], 1)
-	([1, 1], 0)
-]
-
-# Train
-for epoch in 0..epochs {
-	for (input, target) in examples :
-		train(input, target)
-}
-
-# Test
 print "XOR Neural Network Results:"
-for (input, expected) in examples {
-	(_, output) = forward(input)
-	print "\(input) => \(output.round(3)) (expected \(expected))"
+for example in examples {
+	print "\(example.input) => \(round(forward(net, example.input).output, 3)) (expected \(example.target))"
 }
