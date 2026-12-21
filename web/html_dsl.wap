@@ -5,17 +5,14 @@
 fruits = ["Apple", "Banana", "Cherry"]
 
 html{ lang: "en"
-	head{
-		title: "My Page"
-		meta{ charset: "utf-8" }
-		style{ # css rules as they are written in css; link{ rel: "stylesheet" href: "style.css" } loads a sheet instead
-			body { font-family: sans-serif; margin: 0 }
-			header { background: darkslategray; color: white; padding: 8px 16px }
-			"nav a": { color: white; margin-right: 12px }
-			main { display: flex; gap: 24px; padding: 16px }
-			aside { border-left: 2px solid lightgray; padding-left: 16px }
-			footer { color: gray; padding: 0 16px }
-		}
+	title: "My Page"
+	style{ # css rules as maps, each selector quoted; link{ rel: "stylesheet" href: "style.css" } loads a sheet instead
+		"body": { font_family: "sans-serif", margin: 0 }
+		"header": { background: "darkslategray", color: "white", padding: "8px 16px" }
+		"nav a": { color: "white", margin_right: "12px" }
+		"main": { display: "flex", gap: "24px", padding: "16px" }
+		"aside": { border_left: "2px solid lightgray", padding_left: "16px" }
+		"footer": { color: "gray", padding: "0 16px" }
 	}
 	body{
 		header{

@@ -1,7 +1,7 @@
 #!/usr/bin/env warp
 # a web page with a style sheet and a form, written as nested warp blocks
 html{ lang: "en"
-	style{ .form-group { margin: 8px 0 } label { display: block } } # css rules as they are written in css
+	style{ ".form-group": { margin: "8px 0" } "label": { display: "block" } } # css rules as maps, each selector quoted
 	body{
 		form{
 			div{ class: "form-group" # free form values need to be quoted
