@@ -17,10 +17,10 @@ if maybe_huge then print "possibly more than 14 m²"
 # functions map the whole interval too: the swing of a pendulum this long
 pendulum = 2.0 ± 0.01
 period = 2 * π * √(pendulum / 9.81)
-print "period: " + period + " s"
+print "period: ${period} s"
 # with units, ± converts its spread into the value's unit and carries both through Quantity arithmetic
 rope = 5m ± 1cm
-print "two ropes: " + rope * 2 # DONE Error("wasm trap: cast failure")
+print "two ropes: ${rope * 2}" # DONE Error("wasm trap: cast failure")
 print "with a 20 cm knot: " + text(rope + 20cm)  # the exact 20 cm adds no spread
 print "pulled in 2 s: " + text(rope / 2s)
 # one function serves a quantity and a plain number alike
