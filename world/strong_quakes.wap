@@ -3,7 +3,10 @@
 # The feed goes on with each new quake as it is reported; take(n) stops after n
 # output: live: the strong quakes of the last day
 use earthquakes
+# the fields this sample reads of each quake's properties
+class Quake { title: text, tsunami: int }
 
-for quake in quakes(5).take(3) {
+for reported in quakes(5).take(3) {
+	quake = reported as Quake
 	print quake.title + (if quake.tsunami == 1 then "  🌊 tsunami warning" else "")
 }
