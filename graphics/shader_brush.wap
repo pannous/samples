@@ -8,6 +8,7 @@
 # through $previous, its own last frame, and finger_paint's canvas keeps them too.
 # A click sends a ripple out: the program's own hole $ripple, where the last click was and the seconds since.
 use shaders
+use frames
 use keys
 ripple = [0.0, 0.0, 1000.0] # no click yet: long gone
 
@@ -25,7 +26,7 @@ brush = shader {
 }
 
 on click {
-	ripple = [mouse_down_x, mouse_down_y, 0.0]
+	ripple = [event.x, event.y, 0.0]
 }
 
 # each frame of the window, until it closes; the first paint opens it (headless: one frame, as a PNG)

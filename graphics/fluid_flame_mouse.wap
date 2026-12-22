@@ -1,14 +1,14 @@
-#!/usr/bin/env warp
-# A torch, and the fog that drifts around a pillar (samples/graphics/fluid_25d.warp). The picture follows a visual
+#!/usr/bin/env wap
+# A torch, and the fog that drifts around a pillar (samples/graphics/fluid_25d.wap). The picture follows a visual
 # idea by @r4nM4_64; nothing here was copied. The fluid is Stam's stable fluids, on the GPU.
-# Every pass is a warp function drawing one field, `velocity: drift` in paint's list, which a function reads at a cell,
+# Every pass is a wap function drawing one field, `velocity: drift` in paint's list, which a function reads at a cell,
 # velocity(p) (wiki/graphics.md "Fields and passes"). Density is sharpened with one MacCormack step. Pressure is two
 # separable convolutions, the rank-1 Jacobi kernel of Rabbani and Khiat, instead of a Jacobi loop. The picture
 # ray-marches a slab: density is a thickness about the plane, and a short march accumulates emission, absorption and a
 # few light samples. A detail field holds four value-noise octaves, and the shade samples it. Window y grows downward,
 # so a rising flame is a negative v. The grid is 384 by 216, the picture 960 by 540. Mode 1, torch: a narrow licking
 # flame and grey smoke where the fire cools. Mode 2, fog: a soft veil. The detail field is periodic (each octave's
-# period divides the grid and the hash wraps on that period, so the tile closes); the fog samples it with a wrapped
+# period divides the grid and the hash wraps on that period, so the tile closes); the fog samples it with a tiled
 # filter. The shade slides that detail by a two-phase flow map, so it moves with the wind and resets before it can
 # stretch. Billows are lit from above with a short self-shadow. A soft hole sits on the pillar. The camera leans toward
 # the mouse: the backdrop slides behind the smoke, the embers in front of it. f, 1, 2 or a click
@@ -17,12 +17,13 @@
 use os
 use keys
 use math
+use wgsl
 
-mode = 1
-timing = no
-steps = 240
-movie = no
-showing_detail = 0
+global mode = 1
+global timing = no
+global steps = 240
+global movie = no
+global showing_detail = 0
 for arg in args {
 	if arg == "--times" { timing = yes }
 	else if arg == "fog" or arg == "2" { mode = 2 }
@@ -32,19 +33,19 @@ for arg in args {
 	else if arg == "snap" { steps = 1 }
 	else if arg == "movie" { movie = yes }
 }
-if timing { set_system_value("paint timing", 1) }
+if timing { window.paint_timing = yes }
 
 width = 960
 height = 540
 grid = [384, 216]
 view = [width, height]
 aspect = grid#1 / grid#2
-frame_i = 0
-global pointer_at = [0, 0]
-global stir_force = 0
+global frame_i = 0
+global pointer_at = [0.0, 0.0]
+global stir_force = 0.0
 # the camera leans toward the pointer: [-0.5 … 0.5] each way, eased; what lies behind the slab shifts against it,
 # the embers in front with it, by these shares of the view (headless it stays centred, so snapshots keep their framing)
-global camera = [0, 0]
+global camera = [0.0, 0.0]
 camera_ease = 0.06
 behind_reach = 0.05
 embers_reach = 0.03
@@ -143,7 +144,7 @@ outflow(x, y) := {
 	0.5 * (velocity(p .+ [1, 0]).x - velocity(p .- [1, 0]).x + velocity(p .+ [0, 1]).y - velocity(p .- [0, 1]).y)
 }
 # the pressure: the divergence convolved across, then down, by the rank-1 kernel
-KERNEL: [f32] = [0.057610, 0.097961, 0.161440, 0.257644, 0.405773, 0.642708, 0.405773, 0.257644, 0.161440, 0.097961, 0.057610]
+KERNEL = [0.057610, 0.097961, 0.161440, 0.257644, 0.405773, 0.642708, 0.405773, 0.257644, 0.161440, 0.097961, 0.057610]
 inside(p) := if p.x >= -0.5 and p.x <= grid.x - 0.5 and p.y >= -0.5 and p.y <= grid.y - 0.5 then 1 else 0
 across(x, y) := {
 	total = 0
@@ -201,16 +202,16 @@ burn(x, y) := {
 }
 
 # --- the detail: four octaves of value noise, each periodic on the grid ---
-wrapped(p, period) := p .- period .* floor(p ./ period)
+repeating(p, period) := p .- period .* floor(p ./ period)
 fade(t) := t .* t .* t .* (t .* (t .* 6 .- 15) .+ 10)
 tiled(uv, period) := {
 	p = uv .* period
 	i = floor(p)
 	u = fade(fract(p))
-	a = hash(wrapped(i, period))
-	b = hash(wrapped(i .+ [1, 0], period))
-	c = hash(wrapped(i .+ [0, 1], period))
-	d = hash(wrapped(i .+ [1, 1], period))
+	a = hash(repeating(i, period))
+	b = hash(repeating(i .+ [1, 0], period))
+	c = hash(repeating(i .+ [0, 1], period))
+	d = hash(repeating(i .+ [1, 1], period))
 	mix(mix(a, b, u.x), mix(c, d, u.x), u.y)
 }
 octaves(x, y) := {
@@ -321,7 +322,7 @@ shade(x, y) := {
 }
 
 # --- each frame: the pointer and the stirring, every pass in order, then the picture ---
-pointer() := {
+pointer() as list<float> := {
 	if windowless() and mode == 2 {
 		if frame_i < 28 { return [width * 0.84, height * 0.62] }
 		if frame_i < 150 {
@@ -331,18 +332,18 @@ pointer() := {
 		angle = (frame_i - 150) * 0.08
 		return [width * (0.5 + 0.16 * cos(angle)), height * (0.48 + 0.12 * sin(angle))]
 	}
-	[system_value("mouse_x"), system_value("mouse_y")]
+	[mouse_x, mouse_y]
 }
 stirring() := {
 	if mode != 2 or windowless() { return 0.0 }
-	if system_value("mouse_down") == 1 { return 0.002 }
+	if mouse_down { return 0.002 }
 	0.00035
 }
 simulate() := {
 	pointer_at = pointer()
 	stir_force = stirring()
 	if not windowless() { camera = camera .+ (pointer_at ./ view .- 0.5 .- camera) .* camera_ease }
-	paint([detail: octaves, velocity: drift, velocity: rise, velocity: swirl, velocity: push, divergence: outflow, pressure: across, pressure: down, velocity: settle, divergence: stash, density: carry_back, pressure: carry_ahead, density: correct, temperature: cool, density: feed, temperature: burn])
+	paint([detail: octaves, velocity: drift, velocity: rise, velocity: swirl, velocity: push, divergence: outflow, pressure: across, pressure: down, velocity: settle, divergence: stash, density: carry_back, pressure: carry_ahead, density: correct, temperature: cool, density: feed, temperature: burn], width, height)
 }
 shot(n) := {
 	if not windowless() { return no }
@@ -351,31 +352,33 @@ shot(n) := {
 }
 
 if not windowless() {
-	set_system_value("window_width", width)
-	set_system_value("window_height", height)
+	window.width = width
+	window.height = height
 }
 if showing_detail == 1 {
-	paint([detail: octaves])
-	paint([shade])
+	paint([detail: octaves], width, height)
+	paint([shade], width, height)
 } else if windowless() {
 	n = 0
 	while n < steps {
 		n = n + 1
 		frame_i = n
 		simulate()
-		if shot(n) { paint([shade]) }
+		if shot(n) { paint([shade], width, height) }
 	}
 }
 on frame {
 	if not windowless() {
-		name = key_name(system_value("key code pressed"))
-		if name == "f" or name == "F" { mode = 3 - mode }
-		else if name == "1" or name == "t" or name == "T" { mode = 1 }
-		else if name == "2" { mode = 2 }
-		else if name == "Escape" or name == "q" or name == "Q" { exit() }
 		frame_i = frame_i + 1
 		simulate()
-		paint([shade])
+		paint([shade], width, height)
 	}
 }
 on click { mode = 3 - mode }
+on ESC { exit }
+on key {
+	if key == Key.q or key == "Q" { exit }
+	else if key == Key.f or key == "F" { mode = 3 - mode }
+	else if key == Key.digit1 or key == Key.t or key == "T" { mode = 1 }
+	else if key == Key.digit2 { mode = 2 }
+}

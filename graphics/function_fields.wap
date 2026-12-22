@@ -1,15 +1,16 @@
-#!/usr/bin/env warp
-# Warp functions that pass fields to each other on the GPU: a field is declared with the numbers it holds at each cell
+#!/usr/bin/env wap
+# Wap functions that pass fields to each other on the GPU: a field is declared with the numbers it holds at each cell
 # and its size, `velocity: advect` in paint's list draws it with a function, and any function reads it at a cell,
 # ink(x, y). ink keeps last frame's ink, fading, plus a dab circling the middle; show paints it at the window's size.
 use math
+use wgsl
 width = 960
 height = 540
 columns = width
 rows = height
 ink = field(1, columns, rows)
-turn = 0
-drop(x, y) := {
+global turn = 0
+stir(x, y) := {
 	around = (ink(x - 1, y) + ink(x + 1, y) + ink(x, y - 1) + ink(x, y + 1)) / 4
 	dab_x = columns / 2 + cos(turn / 40) * rows / 3
 	dab_y = rows / 2 + sin(turn / 40) * rows / 3
@@ -26,5 +27,5 @@ on key {
 # each frame of the window, until it closes (headless: one frame, as a PNG)
 on frame {
 	turn += 1
-	paint([ink: drop, show])
+	paint([ink: stir, show], width, height)
 }
