@@ -10,11 +10,11 @@ low() := play([C2 ~ 3, E2], beat 1)                  # C2 held three beats
 offbeat() := play([rest, G4, rest, G4 ~ ½, G4 ~ ½], beat 1) # the offbeat chords' root
 spread() := play(euclid(C5, 3, 8) + euclid(E5, 2, 8), beat(1/2)) # Euclidean rhythms, 3 and 2 of 8
 tune() := play([C4, E4, alternate([G4, A4]), B4 ~ ½, maybe(C5 ~ ½)], beat 1) # c5 in about half the plays (melody_seed)
-bass_voice = live_loop(bass, 4)                      # four bars of the bass
-live_loop(low, 4)
-live_loop(offbeat, 4)
-live_loop(spread, 2)
+bass_voice = live_loop(4, bass)                      # four bars of the bass
+live_loop(4, low)
+live_loop(4, offbeat)
+live_loop(2, spread)
 swing = 0.6
-live_loop(tune, 2)
+live_loop(2, tune)
 await bass_voice
 wait(sound)
