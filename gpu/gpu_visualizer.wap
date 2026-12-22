@@ -137,6 +137,8 @@ levels = [0.0 as float for band in 0..bands]
 peaks = [quietest as float for band in 0..bands]
 kick = 0.0
 tone = 0.0
+bass = 0.0
+treble = 0.0
 started = clock()
 time = 0.0
 while time < seconds {
