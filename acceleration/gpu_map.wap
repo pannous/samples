@@ -5,7 +5,7 @@
 # DONE: Danger: Don't we have the logic to automatically switch to GPU if the array is tall enough?
 # not switched to the GPU automatically: only Int lists that fit in i32 are (P214), n * float needs @gpu because the GPU's f32 changes the 7th digit
 n = 1000000
-xs = n * float
+xs: n * float
 for i in 1 to n { xs#i = i / n }
 
 # Select the device @cpu or @gpu explicitly to avoid automatic selection

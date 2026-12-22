@@ -181,7 +181,7 @@ growing = [1 2]
 growing.push(3)
 growing.insert(0, 0)
 test growing == [0 1 2 3]
-zeros = 3 * int
+zeros: 3 * int
 zeros#2 = 5
 test zeros == [0 5 0]
 test 3 in [1 2 3]
