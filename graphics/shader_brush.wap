@@ -25,7 +25,7 @@ brush = shader {
 }
 
 on click {
-	ripple = [mouse_down_x + 0.0, mouse_down_y + 0.0, 0.0]
+	ripple = [mouse_down_x, mouse_down_y, 0.0]
 }
 
 # each frame of the window, until it closes; the first paint opens it (headless: one frame, as a PNG)

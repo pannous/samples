@@ -55,4 +55,4 @@ lamp = shader {
 	}
 }
 on frame { paint(lamp) }
-on ESC { exit }
+on escape { exit }
