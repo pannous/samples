@@ -11,6 +11,8 @@ use forest
 use math
 use meshlets
 use os
+use shaders
+use lib.host.native.window
 
 ASH_HEIGHT = 83.6902
 PINE_HEIGHT = 52.3259
@@ -208,7 +210,7 @@ fn backdrop(spot: vec2f) -> vec4f {
 }
 }
 
-folder = program_folder() + "/ez_trees/hero/"
+folder = program.folder + "/ez_trees/hero/"
 grove = "grove" in args
 portrait = ""
 if "pine" in args { portrait = "pine" }
@@ -231,21 +233,21 @@ for name in names {
 	}
 }
 
-global atlas = ""
+global atlas: any = ""
 global atlas_w = if grove then 2048.0 else if portrait == "" then 1280.0 else 4096.0
 global atlas_h = if portrait == "" or grove then 1024.0 else 1536.0
 global atlas_packed = 0.0
 atlas_id = if grove then GROVE_ATLAS else if portrait == "" then ASH_ATLAS else NEAR_ATLAS
-baked = baked_atlas(program_folder() + "/ez_trees", atlas_id)
+baked = baked_atlas(program.folder + "/ez_trees", atlas_id)
 if baked == ø {
 	rgba_name = if grove then "grove.rgba" else if portrait == "" then "ash.rgba" else "near.rgba"
 	eprint("no baked atlas.bin, reading " + folder + rgba_name + " (python3 scripts/ez_tree/atlas.py bakes it)")
 	rgba = read_bytes(folder + rgba_name)
 	atlas = [(0.0 + rgba[i]) / 255.0 for i in 0 ..< count(rgba)]
 } else {
-	atlas = baked[0]
-	atlas_w = baked[1]
-	atlas_h = baked[2]
+	atlas = baked.path
+	atlas_w = baked.width
+	atlas_h = baked.height
 	atlas_packed = 1.0
 }
 
@@ -313,6 +315,6 @@ if "hd" in args {
 focal = (height / 2.0) / tangent(STUDY_FOV / 2.0)
 centre = [width / 2.0, height / 2.0]
 if "still" in args or window_possible() {
-	paint(study, {depth: 1, instances: 1 + mesh_count})
+	paint(study, int(width), int(height), {depth: 1, instances: 1 + mesh_count})
 }
 [mesh_count, count(vertices), atlas_w * atlas_h]
