@@ -18,14 +18,14 @@ class Body {
 	name: text = ""
 	title: text = ""
 	mass: float = 1.0
-	inertia: list<float> = [1.0, 1.0, 1.0] # about the principal axes through the centre of mass
-	com: list<float> = [0.0, 0.0, 0.0] # the centre of mass in the USD stage
-	pose: list<float> = [1.0, 0.0, 0.0, 0.0] # the principal frame's turn in the stage, a quaternion w x y z
+	inertia: float[] = [1.0, 1.0, 1.0] # about the principal axes through the centre of mass
+	com: float[] = [0.0, 0.0, 0.0] # the centre of mass in the USD stage
+	pose: float[] = [1.0, 0.0, 0.0, 0.0] # the principal frame's turn in the stage, a quaternion w x y z
 	friction: float = 0.5
 	restitution: float = 0.1
-	color: list<float> = [0.5, 0.5, 0.5]
-	spheres: list<float> = [] # x y z r, four numbers a sphere, in the principal frame
-	joints: list<text> = []
+	color: float[] = [0.5, 0.5, 0.5]
+	spheres: float[] = [] # x y z r, four numbers a sphere, in the principal frame
+	joints: text[] = []
 }
 
 # the bodies of a .bodies text: a `body` line opens one, `end` closes it, # starts a comment
@@ -36,7 +36,7 @@ bodies_read(source: text) as list := {
 		w = words(line)
 		if #w == 0 or starts_with(w#1, "#") { continue }
 		key = w#1
-		numbers: list<float> = []
+		numbers: float[] = []
 		if key != "body" and key != "joint" and key != "end" { for x in w[1:] { numbers.push(float(x)) } }
 		if key == "body" {
 			b = Body(name: w#2, title: w[3:].join(" "))
@@ -73,22 +73,22 @@ unturned(q, v) := turned([q#1, -q#2, -q#3, -q#4], v)
 
 # --- the world: the bodies and their state, numbers in flat lists, body i's at 3 (i - 1) + 1 … (4 for a quaternion)
 class World {
-	bodies: list<Body>
-	pos: list<float> # centre of mass
-	vel: list<float>
-	quat: list<float> # principal frame → world
-	spin: list<float> # angular velocity, world frame
-	reach: list<float> # the farthest sphere edge from the centre, for the cheap test first
+	bodies: Body[]
+	pos: float[] # centre of mass
+	vel: float[]
+	quat: float[] # principal frame → world
+	spin: float[] # angular velocity, world frame
+	reach: float[] # the farthest sphere edge from the centre, for the cheap test first
 	time: float
 }
 
 # the bodies placed: their centre of mass at `at` (x y z a body), turned by `turns` (a quaternion a body) from their pose
-world_of(bodies: list<Body>, at: list<float>, turns: list<list<float>>) as World := {
-	pos: list<float> = []
-	vel: list<float> = []
-	quat: list<float> = []
-	spin: list<float> = []
-	reach: list<float> = []
+world_of(bodies: Body[], at: float[], turns: list<list<float>>) as World := {
+	pos: float[] = []
+	vel: float[] = []
+	quat: float[] = []
+	spin: float[] = []
+	reach: float[] = []
 	for i in 1 to #bodies {
 		b = bodies#i
 		q = quat_mul(turns#i, b.pose)
@@ -164,7 +164,7 @@ point_vel(w, i, p) := {
 
 # the force of one contact on body a at point p (b = 0: the floor), n pointing from b to a, `depth` deep; `shared` is
 # how many contacts the pair has now: they share the pair's spring, so ten touching spheres are no stiffer than one
-contact_force(w: World, a: int, b: int, p: list<float>, n: list<float>, depth: float, shared: int, dt: float) as list<float> := {
+contact_force(w: World, a: int, b: int, p: float[], n: float[], depth: float, shared: int, dt: float) as float[] := {
 	ba = w.bodies#a
 	ma = ba.mass
 	m = ma
@@ -196,7 +196,7 @@ contact_force(w: World, a: int, b: int, p: list<float>, n: list<float>, depth: f
 }
 
 # a force at point p added to body i's force and torque sums
-exerted(w: World, force: list<float>, torque: list<float>, i: int, f: list<float>, p: list<float>) := {
+exerted(w: World, force: float[], torque: float[], i: int, f: float[], p: float[]) := {
 	r = arm(w, i, p)
 	force#(3 * i - 2) = force#(3 * i - 2) + f#1
 	force#(3 * i - 1) = force#(3 * i - 1) + f#2
@@ -209,8 +209,8 @@ exerted(w: World, force: list<float>, torque: list<float>, i: int, f: list<float
 # the world one step of dt later
 stepped(w: World, dt: float) as World := {
 	n = #w.bodies
-	force: list<float> = []
-	torque: list<float> = []
+	force: float[] = []
+	torque: float[] = []
 	for i in 1 to n {
 		force = force + [0.0, 0.0, -GRAVITY * w.bodies#i.mass]
 		torque = torque + [0.0, 0.0, 0.0]
@@ -229,7 +229,7 @@ stepped(w: World, dt: float) as World := {
 		}
 	}
 	# spheres on spheres of other bodies, for the pairs of bodies within reach
-	firsts: list<int> = [0]
+	firsts: int[] = [0]
 	for i in 1 to n { firsts = firsts + [firsts#i + #w.bodies#i.spheres ÷ 4] }
 	for a in 1 to n - 1 {
 		for b in a + 1 to n {
@@ -267,7 +267,7 @@ stepped(w: World, dt: float) as World := {
 			}
 		}
 	}
-	pairs: list<int> = [0 for _ in 1 to (n + 1) * (n + 1)]
+	pairs: int[] = [0 for _ in 1 to (n + 1) * (n + 1)]
 	contacts = #touching ÷ 9
 	for ci in 0 ..< contacts {
 		key = int(touching#(9 * ci + 1)) * (n + 1) + int(touching#(9 * ci + 2)) + 1
@@ -283,10 +283,10 @@ stepped(w: World, dt: float) as World := {
 		if b > 0 { exerted(w, force, torque, b, [-f#1, -f#2, -f#3], p) }
 	}
 	# semi-implicit Euler: velocities first, then positions with the new velocities
-	pos: list<float> = []
-	vel: list<float> = []
-	quat: list<float> = []
-	spin: list<float> = []
+	pos: float[] = []
+	vel: float[] = []
+	quat: float[] = []
+	spin: float[] = []
 	for i in 1 to n {
 		body = w.bodies#i
 		v = body_vec(w.vel, i)

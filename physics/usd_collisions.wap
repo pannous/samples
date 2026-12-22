@@ -22,7 +22,7 @@ bodies = bodies_read(read(program.folder + "/usdcraft.bodies"))
 named(name) := bodies.filter(b => b.name == name)#1
 up = [0.0, 0.0, 1.0]
 along_x = [1.0, 0.0, 0.0]
-class Placed { body: Body, at: list<float>, turned: list<float> }
+class Placed { body: Body, at: float[], turned: float[] }
 # where each centre of mass starts (x y z, metres) and how each is turned
 scene = [
 	Placed(named("small_fruit_crate"), [0.0, 0.0, 0.11], quat_axis(up, 0.15)),
@@ -45,7 +45,7 @@ focal = 900.0
 eye() := [focus#1 + distance * cos(lift) * sin(turn), focus#2 - distance * cos(lift) * cos(turn),
 	focus#3 + distance * sin(lift)]
 # a world point on the screen: [x, y, depth]
-seen(p: list<float>, e: list<float>) as list<float> := {
+seen(p: float[], e: float[]) as float[] := {
 	f = [focus#1 - e#1, focus#2 - e#2, focus#3 - e#3]
 	fl = norm(f)
 	f = [f#1 / fl, f#2 / fl, f#3 / fl]
@@ -56,7 +56,7 @@ seen(p: list<float>, e: list<float>) as list<float> := {
 	[width / 2 + focal * dot(d, r) / z, height / 2 - focal * dot(d, u) / z, z]
 }
 
-shade(c: list<float>, light: float) := rgb(int(255 * min(1.0, c#1 * light)), int(255 * min(1.0, c#2 * light)),
+shade(c: float[], light: float) := rgb(int(255 * min(1.0, c#1 * light)), int(255 * min(1.0, c#2 * light)),
 	int(255 * min(1.0, c#3 * light)))
 
 # the floor's grid, every sphere's shadow on it, then the spheres far to near, each lit from above
