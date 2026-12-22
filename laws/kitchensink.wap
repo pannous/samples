@@ -339,12 +339,12 @@ type Shape = Circle(r: float) | Dot
 round_one = Circle(2.0)
 test round_one.r == 2.0
 
-# ---- more types: records, mixins, traits, methods added later, shown forms, marked numbers, type tests
+# ---- more types: records, traits, methods added later, shown forms, marked numbers, type tests
 record Point { x: int; y: int }
 corner = Point{x: 1, y: 2}
 test corner.x + corner.y == 3
-mixin Walker { steps: int = 0; walk() := name + " walks" }
-class Robot with Walker { name: "R2" }
+trait Walker { name: text; walk() := name + " walks" }
+class Robot: Walker { name: "R2" }
 test Robot{}.walk() == "R2 walks"
 trait shape { area(); perimeter() := 2 * area() }
 class Square { side: 3; area() := side * side }

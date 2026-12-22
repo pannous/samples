@@ -1,15 +1,11 @@
 #!/usr/bin/env warp
-# Tree patterns: find and rewrite shapes at any depth of nested data, name patterns, check data against a schema
+# Tree patterns: find shapes at any depth of nested data, name patterns, check data against a schema
 
 page = {top: {logo: {type: "image", src: "logo.png"}}, body: [{type: "text"}, {type: "image", src: "cat.jpg", alt: "a cat"}]}
 
 # find collects every match, wherever it sits
 print page find {type: "image", src}             # ["logo.png" "cat.jpg"]
 print count(page find {type: "text"})            # 1
-
-# replace rewrites every match, children first
-print page replace {type: "image", src} with {type: "link", href: src}
-print [[1, 2], [3, [1, 5]]] replace [1, x] with x  # [2 [3 5]]
 
 # a named pattern is a reusable shape
 pattern Pair = [_, _]
