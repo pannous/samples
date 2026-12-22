@@ -18,7 +18,7 @@ print help(p)
 # the area of a rectangle
 area(width: int, height: int) := width * height
 print "area takes \(area.params): \(area.signature)"
-print "$(area.body)"
+print "\(area.body)"
 print "OK"
 # print area.dumb To do we have all the information so we can emit the complete function as it will be copy pastable: ≈
 # area(width: int, height: int) := width * height
