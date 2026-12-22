@@ -4,16 +4,16 @@
 # sixth step shown with the trails so far (each show() replaces the picture)
 use draw
 
-type Particle: {
+class Particle {
 	x: float
 	y: float
 	vx: float
 	vy: float
 	life: float
-	color: int
+	color: Color
 }
 
-global particles = []
+global particles: list<Particle> = []
 gravity = 0.08
 friction = 0.99
 width = 120
@@ -23,7 +23,7 @@ spawn(x, y, n) := {
 	for _ in 0..n {
 		angle = random() * 2 * pi
 		speed = random() * 1.5 + 0.5
-		particles.push(Particle {
+		particles.push(Particle{
 			x: x
 			y: y
 			vx: cos(angle) * speed
@@ -72,7 +72,9 @@ clear(canvas)
 spawn(30, 40, 25)
 spawn(60, 25, 25)
 spawn(90, 45, 25)
-on frame{
+on frame {
+	clear(canvas)
 	update()
+	render()
 }
 count(particles)

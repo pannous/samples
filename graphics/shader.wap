@@ -1,6 +1,7 @@
 #!/usr/bin/env warp
 # A WGSL fragment shader written as a block of warp: paint renders it on the GPU and shows it, each frame anew.
 # The shader reads the map given last as `values`, so a frame changes without compiling the shader again
+use shaders
 use units
 size = 128
 rings = shader {
@@ -10,7 +11,7 @@ rings = shader {
 		return vec4f(uv.x, wave, uv.y, 1.0);
 	}
 }
-on frame{
+on frame {
 	paint(rings)
 	sleep 40ms
 }

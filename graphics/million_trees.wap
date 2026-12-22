@@ -6,6 +6,8 @@
 # Each tree is a lit billboard: tiered pines, clumped oaks, airy birches and autumn crowns, each with its own tint,
 # over a meadow and a sky with sun and clouds that are painted per pixel.
 # Each frame paints the trees: in a window, in the playground's pane, and with no window one frame, the still.
+use window
+use shaders
 use forest
 use keys
 
@@ -289,8 +291,8 @@ on frame {
 	if held == Key.d or held == Key.right { side = WALK }
 	if held == Key.a or held == Key.left { side = -WALK }
 	walk(ahead, side)
-	view = show(shown_width(), shown_height())
-	paint(woods)
+	view = show(window.width, window.height)
+	paint(woods.with({centre: centre, eye: eye, focal: focal, forward: forward, right: right, up: up, instances: instances, sprites: sprites}))
 }
 
 first = show(240.0, 135.0)

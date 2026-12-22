@@ -3,6 +3,8 @@
 # Press to add a blob under the pointer; the wheel adds wax or takes it away.
 # A WGSL fragment shader: paint colors every pixel on the GPU, frame after frame; $time, $mouse, $mouse_down,
 # $mouse_wheel and $size are paint's values, read at each frame.
+use keys
+use shaders
 use shown_frames
 lamp = shader {
 	const BLOBS = 7;
@@ -52,5 +54,5 @@ lamp = shader {
 		return vec4f(pow(clamp(color, vec3f(0.0), vec3f(1.0)), vec3f(1.0 / 2.2)), 1.0);
 	}
 }
-on frame{paint(lamp)}
-on escape:exit
+on frame { paint(lamp) }
+on ESC { exit }

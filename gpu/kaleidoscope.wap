@@ -4,6 +4,8 @@
 # The pointer runs it: left to right gives 3 to 12 mirrors, up and down zooms; a press holds the tube up to the light,
 # the wheel turns the tube, a quarter wedge a step. $time, $mouse, $mouse_down, $mouse_wheel and $size are paint's
 # values, read at each frame
+use keys
+use shaders
 use shown_frames
 kaleidoscope = shader {
 	const TAU = 6.2831853;
@@ -59,5 +61,5 @@ kaleidoscope = shader {
 	}
 }
 # ten seconds in a window; without one, one still (shown_frames, decision on-frame-headless)
-on frame: paint(kaleidoscope)
-on key: exit
+on frame { paint(kaleidoscope) }
+on key { exit }

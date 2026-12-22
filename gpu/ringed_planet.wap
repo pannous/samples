@@ -3,6 +3,8 @@
 # a flat disc with a hole. The planet's stripes drift, the rings shade the planet and the planet shades the rings.
 # Move the pointer to fly around the planet and tilt the rings; the wheel zooms in and out.
 # Full HD, so each star is one pixel.
+use keys
+use shaders
 use shown_frames
 width = 1920
 height = 1080
@@ -96,5 +98,5 @@ planet = shader {
 		return vec4f(pow(clamp(color, vec3f(0.0), vec3f(1.0)), vec3f(1.0 / 2.2)), 1.0);
 	}
 }
-on frame: paint(planet)
-on key: exit
+on frame { paint(planet) }
+on key { exit }
