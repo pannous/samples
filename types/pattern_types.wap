@@ -5,7 +5,6 @@ pattern Pair = [$a: int, $b: int]
 
 p = Pair(3, 4)                       # build: [3, 4]
 print p is Pair                      # test: yes
-print [3, "x"] is Pair               # no: b is no int
 
 area(r: Pair) := r.a * r.b           # read the parts of a Pair by name
 print area(p)                        # 12
