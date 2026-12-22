@@ -2,6 +2,8 @@
 # One source for a server and its page: `warp serve samples/servers/server.warp` (or `warp samples/servers/server.warp`), then open
 # http://localhost:8080/. The playground runs it as one page, the table in IndexedDB.
 # Curl probe (skips paths that need open core cards): scripts/samples_check.sh
+use storage
+use router
 class User{name: text}
 stored users: [User]                       # the table users, kept on the server in server.database.sqlite
 
@@ -16,7 +18,7 @@ get "/api/users" { users }                 # data for anyone: GET /api/users
 # a stored user from the request: `curl -d Cy localhost:8080/api/users` answers the new count, GET shows Cy
 post "/api/users" { users.add(User(request.body)); count(users) }
 # a typed parameter as a page route's: GET /api/users/2 is {"name":"Bo","id":2}, /api/users/9 a JSON 404
-get "/api/users/:id:int" { users#id }
+get "/api/users/:id:int" { id = it.id; users#id }
 get "/api/newest" { last 2 of users }      # the two users added last
 
 route "/" {
@@ -32,6 +34,7 @@ route "/" {
 # a typed parameter; the block reads server data, so the server renders it for each request and the page asks
 # it again for each link it follows; nothing of the table but this name ships to the browser
 route "/users/:id:int" {
+	id = it.id
 	div{
 		h1{ "User " + users#id.name }
 		a{ href: "/" "all users" }

@@ -5,6 +5,6 @@ people := fetch "https://api.github.com/repos/pannous/warp/contributors"
 html{
 	main{
 		h1{ "Contributors" }
-		div{ if people.loading then p{ "Loading…" } else ul{ [li{ p.login } for p in people] } }
+		div{ if people.loading then p{ "Loading…" } else ul{ for p in people { li{ p.login } } } }
 	}
 }
