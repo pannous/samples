@@ -1,14 +1,15 @@
 #!/usr/bin/env warp
 # warp is written in warp: the compiler (core/compiler.warp, its parser core/parsing/parser.warp) compiles itself,
 # and `parse` hands any program that same parser. A calculator of a few lines runs on the trees it gives
+use code
 
 # the value of a tree, its names read from the bindings
-evaluate(n, bindings) := match n {
+evaluate(n: Node, bindings: map<text, float>): float := match n {
 	data($a + $b) => evaluate(a, bindings) + evaluate(b, bindings)
 	data($a - $b) => evaluate(a, bindings) - evaluate(b, bindings)
 	data($a * $b) => evaluate(a, bindings) * evaluate(b, bindings)
 	data($a / $b) => evaluate(a, bindings) / evaluate(b, bindings)
-	_ => if n is symbol then bindings["${n}"] else n
+	_ => if n is symbol then bindings["${n}"] else float("${n}")
 }
 print evaluate(parse("2 + 3 * 4"), {})              # 14: the parser knows * binds tighter
 print evaluate(parse("w * h - 1"), {w: 2, h: 5})     # 9
