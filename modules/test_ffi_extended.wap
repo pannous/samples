@@ -6,7 +6,8 @@
 # String Comparison Functions (char*, char* -> int32)
 # ==============================================================================
 
-import strcmp from "c"
+use c
+use tests
 
 # Compare equal strings
 test strcmp("hello", "hello") ≈ 0
@@ -25,9 +26,7 @@ else
 # Trigonometric Functions (float64 -> float64)
 # ==============================================================================
 
-import sin from "m"
-import cos from "m"
-import tan from "m"
+use m
 
 # Basic trig operations
 test 0 == sin(0.0)
@@ -44,10 +43,11 @@ test sin_x * sin_x + cos_x * cos_x ≈ 1.0
 # Additional Math Functions
 # ==============================================================================
 
-import fabs from "m"
-import fmax from "m"
-import fmin from "m"
-import fmod from "m"
+# a C function the module m does not list is one line here
+fabs(x: f64): f64 from 'm'
+fmax(a: f64, b: f64): f64 from 'm'
+fmod(a: f64, b: f64): f64 from 'm'
+
 
 # Absolute value for floats
 test fabs(-3.14) ≈ 3.14
@@ -63,8 +63,6 @@ test fmod(5.5, 2.0) ≈ 1.5
 # String Conversion Functions (char* -> int32/float64)
 # ==============================================================================
 
-import atoi from "c"
-import atof from "c"
 
 # String to integer
 test atoi("42") ≈ 42
@@ -83,7 +81,6 @@ test x + y == 30
 # Zero-Parameter Functions (void -> int32/float64)
 # ==============================================================================
 
-import rand from "c"
 
 # Get random number
 r = rand()
@@ -94,7 +91,6 @@ r = rand()
 # ==============================================================================
 
 # Example 1: String comparison with math
-import strlen from "c"
 
 s1 = "hello"
 s2 = "world"
@@ -127,7 +123,6 @@ total = price * quantity
 test ceil(total) ≈ 60 # rounds up from 59.97
 
 # Example 4: Mathematical pipeline
-import abs from "c"
 
 # Chain multiple functions together
 value = "-3.7"
@@ -186,20 +181,15 @@ right_operand = "4.3"
 left = atof(left_operand)
 right = atof(right_operand)
 
-result = if operator == "+" then
-left + right
-else if operator == "-" then
-left - right
-else if operator == "*" then
-left * right
-else if operator == "/" then
-left / right
-else if operator == "max" then
-fmax(left, right)
-else if operator == "min" then
-fmin(left, right)
-else
-0.0
+result = match operator {
+	"+" => left + right
+	"-" => left - right
+	"*" => left * right
+	"/" => left / right
+	"max" => fmax(left, right)
+	"min" => fmin(left, right)
+	_ => 0.0
+}
 
 test result ≈ 19.8
 
