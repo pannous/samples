@@ -5,6 +5,8 @@
 # Move the window, or paint one still with --no-window.
 # More of them: https://github.com/pannous/shaders (folder warp/compute_toys)
 use image
+use shaders
+use window
 use shown_frames
 
 # channel0: a hashed colour field the rings pick from as they travel
@@ -53,6 +55,6 @@ rings = shader {
 	}
 }
 
-on frame{paint(rings, shown_width(), shown_height(), {channel0: noise, channel1: tint})} # higher fps, but whiteout bug after 5 sec!
-# shown_frames(() => paint(rings, shown_width(), shown_height(), {channel0: noise, channel1: tint}), 10000)
+on frame {paint(rings, window.width, window.height, {channel0: noise, channel1: tint})} # higher fps, but whiteout bug after 5 sec!
+# shown_frames(() => paint(rings, window.width, window.height, {channel0: noise, channel1: tint}), 10000)
 # ten seconds in a window; without one (--no-window, no device), one still (shown_frames, decision on-frame-headless)
