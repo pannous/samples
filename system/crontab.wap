@@ -15,15 +15,15 @@ log_of(job) := if not logged(job) then "" else trim(replace(replace(split(tail_o
 file_name(path) := last(split(path, "/"))
 
 padded(number) := if size(number) < 2 then "0" + number else number
-repeated(step, unit) := "every " + step + " " + unit
+every(step, unit) := "every " + step + " " + unit
 listed(values) := join(values, ", ")
 weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 weekday(number) := if size(number) == 1 then weekdays#(int(number) + 1) else number
 # minute and hour: an `*/n` step, a list of values or `*`
-time_of_day(minute, hour) := if minute.starts_with("*/") and hour == "*" then repeated(minute[2..], "minutes")
+time_of_day(minute, hour) := if minute.starts_with("*/") and hour == "*" then every(minute[2..], "minutes")
 	else if minute == "*" and hour == "*" then "every minute"
 	else if hour == "*" then "hourly at " + listed([":" + padded(m) for m in split(minute, ",")])
-	else if hour.starts_with("*/") then repeated(hour[2..], "hours") + " at :" + padded(minute)
+	else if hour.starts_with("*/") then every(hour[2..], "hours") + " at :" + padded(minute)
 	else "daily at " + listed([padded(h) + ":" + padded(minute) for h in split(hour, ",")])
 # day of month, month and weekday narrow the days; `*` is any
 narrowed(field, words) := if field == "*" then "" else words + field

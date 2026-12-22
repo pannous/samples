@@ -10,6 +10,7 @@
 use window
 use keys
 use draw
+use color
 use geometry
 use matrix
 use file
