@@ -13,7 +13,7 @@ class Particle {
 	color: Color
 }
 
-global particles: list<Particle> = []
+global particles = []
 gravity = 0.08
 friction = 0.99
 width = 120

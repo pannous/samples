@@ -19,7 +19,7 @@ use "usd_bodies.wap"
 width = 960
 height = 540
 bodies = bodies_read(read(program.folder + "/usdcraft.bodies"))
-named(name: text) as Body := bodies.filter(b => b.name == name)#1
+named(name) := bodies.filter(b => b.name == name)#1
 up = [0.0, 0.0, 1.0]
 along_x = [1.0, 0.0, 0.0]
 class Placed { body: Body, at: list<float>, turned: list<float> }

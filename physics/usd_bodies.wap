@@ -29,8 +29,8 @@ class Body {
 }
 
 # the bodies of a .bodies text: a `body` line opens one, `end` closes it, # starts a comment
-bodies_read(source: text) as list<Body> := {
-	bodies: list<Body> = []
+bodies_read(source: text) as list := {
+	bodies = []
 	b = Body()
 	for line in source.split("\n") {
 		w = words(line)
@@ -49,27 +49,27 @@ bodies_read(source: text) as list<Body> := {
 		if key == "restitution" { b.restitution = numbers#1 }
 		if key == "color" { b.color = numbers }
 		if key == "sphere" { for x in numbers { b.spheres.push(x) } }
-		if key == "joint" { b.joints = b.joints + [w[1:].join(" ")] }
+		if key == "joint" { b.joints = b.joints + [join(w[1:], " ")] }
 		if key == "end" { bodies = bodies + [b] }
 	}
 	bodies
 }
 
 # --- quaternions w x y z, and turning a vector by one
-quat_mul(a: list<float>, b: list<float>) as list<float> := [a#1 * b#1 - a#2 * b#2 - a#3 * b#3 - a#4 * b#4, a#1 * b#2 + a#2 * b#1 + a#3 * b#4 - a#4 * b#3,
+quat_mul(a, b) := [a#1 * b#1 - a#2 * b#2 - a#3 * b#3 - a#4 * b#4, a#1 * b#2 + a#2 * b#1 + a#3 * b#4 - a#4 * b#3,
 	a#1 * b#3 - a#2 * b#4 + a#3 * b#1 + a#4 * b#2, a#1 * b#4 + a#2 * b#3 - a#3 * b#2 + a#4 * b#1]
-quat_axis(axis: list<float>, angle: float) as list<float> := {
+quat_axis(axis, angle) := {
 	s = sin(angle / 2)
 	[cos(angle / 2), axis#1 * s, axis#2 * s, axis#3 * s]
 }
 # v turned by q: v + 2 w (u × v) + 2 u × (u × v), u the vector part
-turned(q: list<float>, v: list<float>) as list<float> := {
+turned(q, v) := {
 	tx = 2 * (q#3 * v#3 - q#4 * v#2)
 	ty = 2 * (q#4 * v#1 - q#2 * v#3)
 	tz = 2 * (q#2 * v#2 - q#3 * v#1)
 	[v#1 + q#1 * tx + q#3 * tz - q#4 * ty, v#2 + q#1 * ty + q#4 * tx - q#2 * tz, v#3 + q#1 * tz + q#2 * ty - q#3 * tx]
 }
-unturned(q: list<float>, v: list<float>) as list<float> := turned([q#1, -q#2, -q#3, -q#4], v)
+unturned(q, v) := turned([q#1, -q#2, -q#3, -q#4], v)
 
 # --- the world: the bodies and their state, numbers in flat lists, body i's at 3 (i - 1) + 1 … (4 for a quaternion)
 class World {
@@ -106,12 +106,12 @@ world_of(bodies: list<Body>, at: list<float>, turns: list<list<float>>) as World
 	World{ bodies: bodies, pos: pos, vel: vel, quat: quat, spin: spin, reach: reach, time: 0.0 }
 }
 
-body_quat(w: World, i: int) := [w.quat#(4 * i - 3), w.quat#(4 * i - 2), w.quat#(4 * i - 1), w.quat#(4 * i)]
-body_vec(v: list<float>, i: int) := [v#(3 * i - 2), v#(3 * i - 1), v#(3 * i)]
+body_quat(w, i) := [w.quat#(4 * i - 3), w.quat#(4 * i - 2), w.quat#(4 * i - 1), w.quat#(4 * i)]
+body_vec(v, i) := [v#(3 * i - 2), v#(3 * i - 1), v#(3 * i)]
 
 # every sphere in the world: x y z r and its body, five numbers a sphere (each body's quaternion as a matrix once)
-world_spheres(w: World) as list<float> := {
-	all: list<float> = []
+world_spheres(w: World) as list := {
+	all = []
 	for i in 1 to #w.bodies {
 		qw = w.quat#(4 * i - 3)
 		qx = w.quat#(4 * i - 2)
@@ -218,7 +218,7 @@ stepped(w: World, dt: float) as World := {
 	s = world_spheres(w)
 	count = #s ÷ 5
 	# the contacts first, a b px py pz nx ny nz depth each, then how many each pair has
-	touching: list<float> = []
+	touching = []
 	# spheres on the floor z = 0
 	for k in 0 ..< count {
 		depth = s#(5 * k + 4) - s#(5 * k + 3)
