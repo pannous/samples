@@ -1,6 +1,8 @@
 #!/usr/bin/env warp
 # A named pattern is a type: one declaration builds the value, tests it, matches it and reads its parts.
 # Its holes are written $name, typed $name: Type; any other word stands for itself
+use code
+
 pattern Pair = [$a: int, $b: int]
 
 p = Pair(3, 4)                       # build: [3, 4]
