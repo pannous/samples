@@ -5,7 +5,7 @@
 # Pure function with := (single expression)
 def square := it * it
 def twice := it * 2
-add(a, b) := a + b
+add(a: int, b: int) := a + b
 
 # Named parameters
 greet(name) := "Hello, " + name + "!"
@@ -17,7 +17,7 @@ factorial(n) := {
 }
 
 # Higher-order functions (no map needed: a function of one item applies to a whole list, see below)
-filter(list, predicate: function) := {
+kept(list, predicate: function) := {
 	result = []
 	for item in list {
 		if predicate(item) {
@@ -27,7 +27,7 @@ filter(list, predicate: function) := {
 	return result
 }
 
-reduce(list, fn: function, initial) := {
+combined(list, fn: function, initial) := {
 	acc = initial
 	for item in list {
 		acc = fn(acc, item)
@@ -42,24 +42,21 @@ numbers = [1, 2, 3, 4, 5]
 result = (square all numbers).filter(x => x > 5).reduce((a, b) => a + b, 0)
 
 # Nested calls read inside out
-result = sum(filter(square numbers, x => x > 5))
+result = sum(kept(square numbers, x => x > 5))
 
 # Partial application
 increment = add(1, _)  # partial: increment(x) = add(1, x)
 
 # Closures
-counter(start) := {
-	count = start
-	return () => {
-		count = count + 1
-		return count
-	}
+class Counter {
+	count: int
+	next() := { count = count + 1; count }
 }
 
 print greet("Ann")      # Hello, Ann!
 print factorial(5)      # 120
 print result            # 50: 9 + 16 + 25
 print increment(41)     # 42
-next = counter(0)
-next()
-print next()            # 2
+counter = Counter(0)
+counter.next()
+print counter.next()            # 2
