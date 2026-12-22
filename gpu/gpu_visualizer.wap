@@ -4,6 +4,7 @@
 # canvas). The shader reads warp's variables through `$name`: $levels (16 bands, the spectrum at this moment),
 # $bass, $treble, $kick (a beat: a band got louder), $tone (the loudest band's hue), $time; $size is built in
 use sound
+use shaders
 width = 960
 height = 540
 bands = 16
@@ -155,7 +156,7 @@ while time < seconds {
 	bass = (levels#1 + levels#2 + levels#3 + levels#4) / 4
 	treble = (levels#11 + levels#12 + levels#13 + levels#14) / 4
 	paint(tunnel, width, height)
-	sleep(max(0, frame_milliseconds - (clock() - frame_started)) / 1000)
+	sleep(max(0, frame_milliseconds - (clock() - frame_started)) * 1ms)
 	time = float(clock() - started) / 1000
 }
 "${bands} bands shown along the tune"
