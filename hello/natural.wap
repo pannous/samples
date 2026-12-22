@@ -49,8 +49,8 @@ unless logged_in {
 }
 
 # Iteration with natural phrasing
-for each item in basket {
-	total = total plus item.price
+for each product in basket {
+	total = total plus product.price
 }
 
 # Functions use the same explicit call shape at their definitions and call sites

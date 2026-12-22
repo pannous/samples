@@ -4,5 +4,5 @@
 # takes a hand-written WGSL shader where one is needed (test/gpu/test_gpu.pairs.warp)
 prices = [1.5, 2, 0.25]
 counts = [4, 3, 8]
-totals = (prices .* counts) @gpu
+totals = gpu { prices .* counts }
 totals

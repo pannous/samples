@@ -2,7 +2,7 @@
 # Plain classes as database tables: no base class, no annotations, a table is a list of a class.
 # Natively the rows live in orm.database.sqlite beside this file, so a second run finds them there.
 
-class Team{name: text; players: [Person]}
+class Team{name: text; players: [Person] = []}
 class Person{name: text; age: int; team: Team?}
 
 use storage
@@ -38,7 +38,7 @@ print(bo.name + " has row " + bo.id + " and age ${bo.age}")
 # a field of a table's class is a foreign key; a list of one is the rows pointing back, read when used
 if count(teams) == 0 { teams.add(Team("Climbers")) }
 climbers = teams#1
-climbers.players.add(bo)  # writes bo.team through
+bo.team = climbers  # written to the row at once
 print climbers.name + ": " + count(climbers.players)
 # and the other way: the rows whose key is a given row, a filter in SQL too
 print "on no team: " + count(people where it.team == ø)
@@ -51,7 +51,7 @@ print "first two: " + text(people.slice(0, 2).map(p => p.name))
 guest = Person("Guest", 99)
 people.add(guest)
 people.remove(guest)
-for p in people where p.age > 90 { print "still here: " + p.name }
+for p in people where it.age > 90 { print "still here: " + p.name }
 
 bo.age += 1 # ages with each call ;)
 # save bo // Unnecessary!

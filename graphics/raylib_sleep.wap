@@ -1,13 +1,7 @@
 #!/usr/bin/env warp
 # a raylib window animated for two seconds, frame by frame, paced by sleep with a unit
 # Only the raylib functions it names are imported, one by one; `use units` gives `16ms`
-import InitWindow from "raylib"
-import CloseWindow from "raylib"
-import BeginDrawing from "raylib"
-import EndDrawing from "raylib"
-import ClearBackground from "raylib"
-import DrawCircle from "raylib"
-import DrawText from "raylib"
+use raylib
 use units
 
 LIGHT_GRAY = 0xFFF5F5F5
