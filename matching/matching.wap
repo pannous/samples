@@ -20,7 +20,7 @@ print describe(41)
 print describe("hi")
 
 # Lists and tuples by shape, the rest with ...
-total(xs) := match xs { [] => 0; [first, ...rest] => first + total(rest) }
+total(xs): int := match xs { [] => 0; [first, ...rest] => first + total(rest) }
 print total([1, 2, 3])
 print match (1, 2) { (1, t) => t; _ => 0 }
 
