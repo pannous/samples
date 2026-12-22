@@ -30,50 +30,46 @@ UPPER_SLIDE = 0.00542
 TURN = 6.283185307179586
 
 # `v` lines are corners, `f` lines triangles from 1, `swim` the kit's body wave
+class Fish {
+	positions: list<list<float>> = []
+	parts: int[] = []
+	weights: float[] = []
+	folds: float[] = []
+	pivots: list<list<float>> = []
+	colors: list<list<float>> = []
+	jaws: float[] = []
+	triangles: list<list<int>> = []
+	snout: float = 0.0
+	reach: float = 1.0
+	wavelength: float = 1.0
+	frequency: float = 1.0
+	envelope: float[] = [0.0, 0.0, 0.0]
+}
 fish_mesh(text) := {
-	positions = []
-	normals = []
-	parts = []
-	weights = []
-	folds = []
-	pivots = []
-	colors = []
-	jaws = []
-	triangles = []
-	snout = 0.0
-	reach = 1.0
-	wavelength = 1.0
-	frequency = 1.0
-	amplitude = 1.0
-	envelope = [0.0, 0.0, 0.0]
+	fish = Fish()
 	for line in text.split("\n") {
-		words = line.split(" ").filter(word => word)
+		words = line.split(" ").filter(word => #word > 0)
 		if #words == 0 or words#1.starts_with("#") { continue }
+		numbers = words[1..].map(word => float(word))
 		if words#1 == "swim" {
-			snout = float(words#2)
-			reach = float(words#3)
-			wavelength = float(words#4)
-			frequency = float(words#5)
-			amplitude = float(words#6)
-			envelope = [float(words#7), float(words#8), float(words#9)]
+			fish.snout = numbers#1
+			fish.reach = numbers#2
+			fish.wavelength = numbers#3
+			fish.frequency = numbers#4
+			fish.envelope = numbers[5..]
 		}
 		if words#1 == "v" {
-			positions = positions + [[float(words#2), float(words#3), float(words#4)]]
-			normals = normals + [[float(words#5), float(words#6), float(words#7)]]
-			parts = parts + [int(words#8)]
-			weights = weights + [float(words#9)]
-			folds = folds + [float(words#10)]
-			pivots = pivots + [[float(words#11), float(words#12), float(words#13)]]
-			colors = colors + [[float(words#14), float(words#15), float(words#16), float(words#17)]]
-			jaws = jaws + [float(words#18)]
+			fish.positions += [numbers[0..3]]
+			fish.parts += [int(numbers#7)]
+			fish.weights += [numbers#8]
+			fish.folds += [numbers#9]
+			fish.pivots += [numbers[9..12]]
+			fish.colors += [numbers[12..16]]
+			fish.jaws += [numbers#17]
 		}
-		if words#1 == "f" { triangles = triangles + [[int(words#2), int(words#3), int(words#4)]] }
+		if words#1 == "f" { fish.triangles += [numbers.map(corner => int(corner))] }
 	}
-	{
-		positions: positions, normals: normals, parts: parts, weights: weights, folds: folds, pivots: pivots,
-		colors: colors, jaws: jaws, triangles: triangles, snout: snout, reach: reach, wavelength: wavelength,
-		frequency: frequency, amplitude: amplitude, envelope: envelope
-	}
+	fish
 }
 
 swim_envelope(envelope, along) := envelope#1 + envelope#2 * along + envelope#3 * along * along
@@ -173,26 +169,15 @@ fish_point(fish, index, time) := {
 # the mesh posed at each of the times, laid end to end: three corners a triangle, and a colour a triangle, the same at
 # every time. A triangle whose average alpha is below the kit's cutout is dropped. Both are GPU lists, which paint
 # binds as they are
-class FishPose { corners: list; colors: list }
+class FishPose { corners: list<list<float>>, colors: list<list<float>> }
 fish_pose(fish, times) := {
 	kept = fish.triangles.filter(tri => triangle_color(fish, tri)#4 >= 0.5)
-	corners: [vec3] = 3 * #kept * #times * float
-	colors: [vec3] = #kept * float
-	for k in 1 to #kept {
-		color = triangle_color(fish, kept#k)
-		colors#k = [color#1, color#2, color#3]
-	}
-	at = 0
+	corners: list<list<float>> = []
 	for time in times {
 		posed = [fish_point(fish, i, time) for i in 1 to #fish.positions]
-		for tri in kept {
-			for corner in tri {
-				at += 1
-				corners#at = posed#corner
-			}
-		}
+		for tri in kept { for corner in tri { corners.push(posed#corner) } }
 	}
-	FishPose(corners, colors)
+	FishPose(corners, kept.map(tri => triangle_color(fish, tri)[0..3]))
 }
 triangle_color(fish, tri) := (fish.colors#(tri#1) .+ fish.colors#(tri#2) .+ fish.colors#(tri#3)) ./ 3
 
@@ -203,8 +188,8 @@ fish_miss = 1000000000.0
 global fish_corners = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
 global fish_colors = [[1.0, 1.0, 1.0]]
 global fish_frames = [[0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0]]
-global fish_shown = 0.0
-global fish_tris = 1.0
+global fish_shown = 0
+global fish_tris = 1
 global fish_bound = 0.32
 
 fish_beside(folder) := {
@@ -213,12 +198,17 @@ fish_beside(folder) := {
 }
 
 fish_show(corners, colors, frames, bound) := {
-	global fish_corners, fish_colors, fish_frames, fish_tris, fish_shown, fish_bound
+	global fish_corners
+	global fish_colors
+	global fish_frames
+	global fish_tris
+	global fish_shown
+	global fish_bound
 	fish_corners = corners
 	fish_colors = colors
 	fish_frames = frames
 	fish_tris = #colors
-	fish_shown = #frames / 2
+	fish_shown = #frames ÷ 2
 	fish_bound = bound
 }
 
@@ -277,8 +267,8 @@ ray_sphere(origin, direction, radius) := {
 # A fish whose sphere sits behind the ray, or farther than a hit already found, tests no triangles.
 fish_nearest(origin, direction) := {
 	best = fish_miss
-	which = -1.0
-	tri = 0.0
+	which = -1
+	tri = 0
 	slot = 0.0
 	for i in 0..fish_shown {
 		placed = fish_frames#(i * 2 + 1)
@@ -292,7 +282,7 @@ fish_nearest(origin, direction) := {
 		local_d = fish_local(origin .+ direction, place, heading, up, right, scale) .- local_o
 		span = ray_sphere(local_o, local_d, fish_bound)
 		if span#2 >= 0 and span#1 < best {
-			base = aim#4 * fish_tris
+			base = int(aim#4) * fish_tris
 			for index in 0..fish_tris {
 				at = (base + index) * 3
 				t = triangle_hit(local_o, local_d, fish_corners#(at + 1), fish_corners#(at + 2), fish_corners#(at + 3))
@@ -310,7 +300,7 @@ fish_nearest(origin, direction) := {
 
 # the hit triangle's normal, turned to face the ray, then into the world. Uniform scale keeps the rotation.
 fish_normal(origin, direction, hit) := {
-	i = hit#2
+	i = int(hit#2)
 	placed = fish_frames#(i * 2 + 1)
 	aim = fish_frames#(i * 2 + 2)
 	place = fish_vec3(placed)
@@ -318,7 +308,7 @@ fish_normal(origin, direction, hit) := {
 	right = heading_right(heading)
 	up = fish_up(heading)
 	local_d = fish_local(origin .+ direction, place, heading, up, right, placed#4) .- fish_local(origin, place, heading, up, right, placed#4)
-	at = (hit#4 * fish_tris + hit#3) * 3
+	at = int(hit#4 * fish_tris + hit#3) * 3
 	a = fish_corners#(at + 1)
 	b = fish_corners#(at + 2)
 	c = fish_corners#(at + 3)
@@ -331,4 +321,4 @@ fish_normal(origin, direction, hit) := {
 }
 
 # the hit triangle's baked colour. Phases share it: the cutout does not move.
-fish_tint(hit) := fish_colors#(hit#3 + 1)
+fish_tint(hit) := fish_colors#(int(hit#3) + 1)

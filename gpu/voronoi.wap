@@ -1,6 +1,7 @@
 #!/usr/bin/env warp
 # Worley's cellular noise: in each cell one random point, each pixel shaded by its distance to the nearest
 use math
+use wgsl
 width = 320
 height = 180
 voronoi(x, y) := {

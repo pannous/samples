@@ -12,6 +12,7 @@
 # The fish are the Fish Kit's madai mesh (CC0, なちゃっと), one posed mesh shared
 # by every fish (samples/gpu/fish_mesh.warp, notes/aquarium.md). paint() is one fragment shader.
 use math
+use wgsl
 use file
 use "fish_mesh.wap"
 
@@ -76,7 +77,7 @@ wave_vector(i) := {
 }
 wave_angle(w, i, xz, t) := dot(w.xy, xz) - w.w * t + i * 2.39996 + phase_seed
 wave_height(xz, t) := {
-	h = 0
+	h = 0.0
 	for i in 0..wave_count {
 		w = wave_vector(i)
 		h = h + w.z * cosine(wave_angle(w, i, xz, t))
@@ -84,7 +85,7 @@ wave_height(xz, t) := {
 	h
 }
 wave_gradient(xz, t) := {
-	grad = [0, 0]
+	grad = [0.0, 0.0]
 	for i in 0..wave_count {
 		w = wave_vector(i)
 		grad = grad .- w.xy .* (w.z * sine(wave_angle(w, i, xz, t)))
@@ -92,7 +93,7 @@ wave_gradient(xz, t) := {
 	grad
 }
 wave_hessian(xz, t) := {
-	hess = [0, 0, 0]
+	hess = [0.0, 0.0, 0.0]
 	for i in 0..wave_count {
 		w = wave_vector(i)
 		k = w.xy
@@ -241,23 +242,17 @@ fish_pace(i) := 0.72 + i * 0.08
 fish_slot(i, t, frequency) := min(floor(fract(fish_phase(i) + t * frequency * (fish_pace(i) - 1)) * fish_phases), fish_phases - 1)
 # inside the instance sphere the ray uses to skip a fish; well clear of it, positive
 fish_distance(i, p, t) := norm(p .- fish_place(i, t)) - fish_bound * fish_scale(i)
-madai = ø
-madai_mesh() := {
-	global madai
-	if no madai { madai = fish_mesh(read(fish_beside(program_folder()))) }
-	madai
-}
+madai = fish_mesh(read(fish_beside(program.folder)))
 # pose the four phases once, then one place, heading, scale and phase a fish. The shader reads those.
 show_school(t) := {
-	mesh = madai_mesh()
-	span = (1 / mesh.frequency) / fish_phases
-	posed = fish_pose(mesh, [t + k * span for k in 0..fish_phases])
-	frames: [vec4] = 2 * fish_count * float
+	span = (1 / madai.frequency) / fish_phases
+	posed = fish_pose(madai, [t + k * span for k in 0..fish_phases])
+	frames: list<list<float>> = []
 	for i in 0..fish_count {
 		place = fish_place(i, t)
 		heading = fish_heading(i, t)
-		frames#(2 * i + 1) = [place#1, place#2, place#3, fish_scale(i)]
-		frames#(2 * i + 2) = [heading#1, heading#2, heading#3, fish_slot(i, t, mesh.frequency)]
+		frames.push([place#1, place#2, place#3, fish_scale(i)])
+		frames.push([heading#1, heading#2, heading#3, fish_slot(i, t, madai.frequency)])
 	}
 	fish_show(posed.corners, posed.colors, frames, fish_radius(posed.corners))
 }
@@ -300,7 +295,7 @@ bubble_place(i, t) := {
 bubble_radius(i) := 0.04 + 0.025 * fract(i * 1.37)
 # distance, kind, which. Kinds: 2 rock, 3 kelp, 4 bubble. The fish are ray-tested, not marched.
 cover(p, t) := {
-	best = 80
+	best = 80.0
 	kind = 2
 	which = 0
 	for i in 0..rock_count {
@@ -353,7 +348,7 @@ caustic_weight(kind) := {
 }
 sunlit(p, n, t, weight, albedo) := {
 	diffuse = clamp(dot(n, sun_vector()), 0, 1)
-	pattern = mix([1, 1, 1], caustic_color(p.xz, t), weight)
+	pattern = mix([1.0, 1.0, 1.0], caustic_color(p.xz, t), weight)
 	sun = sun_at_depth(p.y) .* diffuse .* pattern
 	amb = ambient_at_depth(p.y) .* 0.35
 	albedo .* (sun .+ amb)

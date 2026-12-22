@@ -3,6 +3,7 @@
 # a rounded box melted together by a smooth union over a floor, sphere-traced from a camera, lit by the sun with a
 # soft shadow. paint(render, width, height) compiles the warp functions to one fragment shader
 use math
+use wgsl
 width = 640
 height = 360
 

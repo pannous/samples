@@ -3,16 +3,16 @@
 # samples/gpu/madai.fish is the Fish Kit's low mesh with a colour baked on each vertex. There is no vertex
 # stage, so this frame poses the mesh once and the shader ray-tests those triangles. Part ids are the kit's:
 # 0 body, 1 dorsal, 2 anal, 3 tail, 4 pectoral, 5 pelvic, 6 eye, 7 gill, 8 lower jaw, 9 upper jaw.
-use graphics
 use math
+use wgsl
 use file
 use "fish_mesh.wap" 
 
 # the camera turns around the fish, which stays at the origin, heading along its own +X
 frame_width = 320
 frame_height = 180
-view_angle = 0.9
-fish = ø
+global view_angle = 0.9
+fish = fish_mesh(read(fish_beside(program.folder)))
 started = clock()
 
 fish_view(v, turn) := {
@@ -44,11 +44,9 @@ fish_color(x, y) := {
 
 # `use` brings the functions, not this frame. Headless, one still; in a window, the fish swims
 on frame {
-	global fish, view_angle
-	if no fish { fish = fish_mesh(read(fish_beside(program_folder()))) }
 	seconds = float(clock() - started) / 1000 + 0.35
 	posed = fish_pose(fish, [seconds])
-	frames: [vec4] = [[0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0]]
+	frames = [[0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0]]
 	fish_show(posed.corners, posed.colors, frames, fish_radius(posed.corners))
 	view_angle = 0.9 + seconds * 0.45
 	paint(fish_color, frame_width, frame_height)
