@@ -3,9 +3,7 @@
 # the time of the first one, once every 23 ms: one call a block instead of one a sample. Two blocks make it stereo,
 # play(two_tones, linear_address(left_block), 3s) with one would be mono
 use sound
-linear left_block = float[512]
-linear right_block = float[512]
-two_tones(t: float) := {
+two_tones(left_block, right_block, t) := {
 	for i in 1 to #left_block {
 		time = t + (i - 1) / sample_rate
 		low = sin(2 * pi * 262 * time)
@@ -13,6 +11,5 @@ two_tones(t: float) := {
 		left_block#i = 0.4 * low + 0.1 * high
 		right_block#i = 0.1 * low + 0.4 * high
 	}
-	0.0 as float
 }
-play(two_tones, [linear_address(left_block), linear_address(right_block)], 3s)
+play(two_tones, 3s)
