@@ -3,7 +3,7 @@
 # Lists, maps, and nested structures
 
 # Simple list with various separators (all equivalent)
-colors = [red, green, blue]
+colors = data [red green blue]
 numbers = [1, 2, 3, 4, 5]
 mixed = data [1 "two" three 4.0] # a word among values is data only after `data` (P62, P63)
 
@@ -18,9 +18,9 @@ person = {
 company = {
 	name: "Acme Corp"
 	employees: [
-		{name: "Bob" role: "Engineer"}
-		{name: "Carol" role: "Designer"}
-		{name: "Dave" role: "Manager"}
+		{name:"Bob" role:"Engineer"}
+		{name:"Carol" role:"Designer"}
+		{name:"Dave" role:"Manager"}
 	]
 	address: {
 		street: "123 Main St"
