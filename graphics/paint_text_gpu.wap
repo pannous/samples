@@ -4,6 +4,8 @@
 # to the shader as $glyph, three pixels to a number (a float holds 24 bits exactly, and a shader's values hold 4096
 # numbers natively). The colors are warp's, each as its [red, green, blue]
 use draw
+use shaders
+use lib.host.native.window
 width = 200
 height = 100
 system_font = ""
@@ -11,7 +13,7 @@ letters = text_coverage("hello", 48, system_font)
 glyph_size = [letters#1, letters#2]
 covered = letters[2 ..] + [0, 0]
 glyph = [covered[3 * k] + 256 * covered[3 * k + 1] + 65536 * covered[3 * k + 2] for k in 0 ..< #covered /! 3]
-paper_rgb = channels(blank_color)
+paper_rgb = channels(paper)
 blue_rgb = channels(blue)
 gold_rgb = channels(color(0xFFD700))
 green_rgb = channels(green)
