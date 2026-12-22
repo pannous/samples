@@ -145,5 +145,5 @@ on frame {
 	started = clock()
 	look(yaw, pitch, window.width, window.height)
 	if timing { print("splat-frame sort " + (clock() - started)) }
-	paint(splats.with({eye: eye, right: right, up: up, forward: forward, focal: focal, centre: centre, centres: centres, shapes: shapes, shades: shades, order: order, instances: instances, background: background, pixel_blur: pixel_blur})) # at the size it shows at: the window's, the playground's pane
+	paint(splats) # at the size it shows at: the window's, the playground's pane
 }

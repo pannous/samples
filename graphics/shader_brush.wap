@@ -31,5 +31,5 @@ on click {
 # each frame of the window, until it closes; the first paint opens it (headless: one frame, as a PNG)
 on frame {
 	ripple = [ripple#1, ripple#2, ripple#3 + 1 / 60]
-	paint(brush.with({ripple: ripple})) # at the view's size: in the playground the screen's in full screen (⛶)
+	paint(brush) # at the view's size: in the playground the screen's in full screen (⛶)
 }

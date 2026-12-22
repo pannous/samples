@@ -292,7 +292,7 @@ on frame {
 	if held == Key.a or held == Key.left { side = -WALK }
 	walk(ahead, side)
 	view = show(window.width, window.height)
-	paint(woods.with({centre: centre, eye: eye, focal: focal, forward: forward, right: right, up: up, instances: instances, sprites: sprites}))
+	paint(woods)
 }
 
 first = show(240.0, 135.0)
