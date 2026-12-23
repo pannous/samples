@@ -7,7 +7,7 @@ total = legs.map(leg => quantity(leg)).fold(quantity(0, "km"), (sum, leg) => sum
 print "run: ${total}, in metres ${total in "m"}"
 
 speed = total / quantity("45 min")
-print "pace: about ${round((speed in "km/h") * 10) / 10} km/h"
+print "pace: about ${round(speed / quantity("1 km/h") * 10) / 10} km/h"
 
 unit = "kg"
 print quantity(3, unit) > quantity("2500 g")
