@@ -1,12 +1,11 @@
 #!/usr/bin/env warp
-# Pattern values: find with patterns as values.
-# A pattern held unevaluated, `data {…}` or the infix `find`'s right side, so bare names bind.
+# A pattern with a name: find takes it written out or by its name, and its bare names bind what they match.
 
 page = {top: {logo: {type: "image", src: "logo.png"}}, body: [{type: "text"}, {type: "image", src: "cat.jpg"}]}
 
 print page find {type: "image", src}
 print count(page find {type: "text"})
 
-# pattern held in a variable
-image = data {type: "image", src}
-print find_matches(page, image)
+# the same pattern, named once and used wherever a pattern stands
+pattern Image = {type: "image", src}
+print page find Image
