@@ -10,7 +10,7 @@ started = clock()
 a = go work(500ms)
 b = go work(500ms)
 c = go work(500ms)
-total = await a + await b + await c
+total = await(a) + await(b) + await(c)
 print "three tasks of 500 ms took ${clock() - started} ms"
 
 # texts and lists cross to a task and back
@@ -32,7 +32,7 @@ shared hits: 1 * int
 count_to(h, n) := { for i in 1 to n { h#1 += 1 }; n }
 first = go count_to(hits, 1000)
 second = go count_to(hits, 1000)
-await first + await second
+await(first) + await(second)
 print "both tasks counted to ${hits#1}"
 
 # a failing task: its error is the error of await, caught here
