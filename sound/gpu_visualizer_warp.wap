@@ -4,9 +4,12 @@
 # tune.mp3 plays. Vectors are lists of 2 to 4 numbers, .+ .- .* ./ .^ their element-wise math, p.x p.zy their
 # components; the functions read the program's levels, bass, treble and time
 use sound
+use wgsl
+use lib.host.native.window
 use math
 use os
 use keys
+use units
 use file
 width = 1920
 height = 1080
@@ -30,7 +33,7 @@ global treble = 0.0
 global time = 0.0
 
 # the level of band b (0 … 15, any whole number wraps around)
-band_level(b) := levels#((b - bands * floor(b / bands)) as int + 1)
+band_level(b) := levels#(int(b - bands * floor(b / bands)) + 1)
 turned(p, angle) := [cosine(angle) * p.x - sine(angle) * p.y, sine(angle) * p.x + cosine(angle) * p.y]
 hue(h) := 0.5 .+ 0.5 .* [cosine(tau * h), cosine(tau * (h + 0.33)), cosine(tau * (h + 0.67))]
 gem_center() := [0.6 * sine(time * 0.7), 0.4 * cosine(time * 0.9), time * speed + 5 - 1.2 * bass]
@@ -106,8 +109,8 @@ tunnel(x, y) := {
 	side = normalize(cross([0, 1, 0], ahead))
 	ray = normalize(ahead .+ uv.x .* side .+ uv.y .* cross(ahead, side))
 	travelled = 0.0
-	glow = [0, 0, 0]
-	seen = [0, 0, 0]
+	glow = [0.0, 0.0, 0.0]
+	seen = [0.0, 0.0, 0.0]
 	for marched in 1 to most_steps {
 		p = eye .+ ray .* travelled
 		hit = scene(p)
@@ -145,7 +148,7 @@ while time < seconds or (count(args) == 0 and window_open()) {
 	bass = (levels#1 + levels#2 + levels#3 + levels#4) / 4
 	treble = (levels#11 + levels#12 + levels#13 + levels#14) / 4
 	paint(tunnel, width, height)
-	sleep(max(0, frame_milliseconds - (clock() - frame_started)) / 1000)
+	sleep(max(0, frame_milliseconds - (clock() - frame_started)) * ms)
 	time = float(clock() - started) / 1000
 }
 "${bands} bars lit along ${tune}"
