@@ -98,8 +98,8 @@ fn sample_rect(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
 	return mix(mix(a, b, fx), mix(c, d, fx), fy);
 }
 
-fn sample_leaf(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
-	let span = max(length(dpdx(uv)), length(dpdy(uv))) * max(size.x, size.y);
+fn sample_leaf(uv: vec2f, footprint: f32, origin: vec2f, size: vec2f) -> vec4f {
+	let span = footprint * max(size.x, size.y);
 	if (span <= 1.5) { return sample_rect(uv, origin, size); }
 	let step = span / (2.0 * max(size.x, size.y));
 	let a = sample_rect(uv + vec2f(-step, -step), origin, size);
@@ -107,11 +107,6 @@ fn sample_leaf(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
 	let c = sample_rect(uv + vec2f(-step, step), origin, size);
 	let d = sample_rect(uv + vec2f(step, step), origin, size);
 	return (a + b + c + d) * 0.25;
-}
-
-fn keeps_leaf(alpha: f32, limit: f32) -> bool {
-	let band = max(fwidth(alpha), 0.02);
-	return smoothstep(limit - band, limit + band, alpha) >= 0.5;
 }
 
 fn lit(albedo: vec3f, n: vec3f, reach: f32) -> vec3f {
@@ -177,6 +172,11 @@ fn backdrop(spot: vec2f) -> vec4f {
 }
 
 @fragment fn main(here: Corner) -> @location(0) vec4f {
+	// a derivative compares neighbouring pixels, so it is taken before any branch they may part at
+	let across = dpdx(here.world);
+	let down = dpdy(here.world);
+	let spot_across = dpdx(here.spot);
+	let spot_down = dpdy(here.spot);
 	if (here.mark.x < 0.5) { return backdrop(here.spot); }
 	let reach = length(here.world - $eye);
 	var n = normalize(here.normal);
@@ -192,18 +192,14 @@ fn backdrop(spot: vec2f) -> vec4f {
 		let color = sample_rect(uv, tile.xy, tile.zw);
 		let ntile = $tiles[tree * 3u + 2u];
 		let mapped = sample_rect(uv, ntile.xy, ntile.zw).xyz * 2.0 - 1.0;
-		let q1 = dpdx(here.world);
-		let q2 = dpdy(here.world);
-		let st1 = dpdx(here.spot);
-		let st2 = dpdy(here.spot);
-		let t = normalize(q1 * st2.y - q2 * st1.y);
+		let t = normalize(across * spot_down.y - down * spot_across.y);
 		let b = normalize(cross(n, t));
 		n = normalize(t * mapped.x + b * mapped.y + n * mapped.z);
 		albedo = to_linear(color.rgb * bark.rgb);
 	} else {
 		let tile = $tiles[tree * 3u];
-		let leaf = sample_leaf(here.spot, tile.xy, tile.zw);
-		if (!keeps_leaf(leaf.a, leaf_shade.w)) { discard; }
+		let leaf = sample_leaf(here.spot, max(length(spot_across), length(spot_down)), tile.xy, tile.zw);
+		if (leaf.a < leaf_shade.w) { discard; }
 		albedo = to_linear(leaf.rgb * leaf_shade.rgb);
 	}
 	return vec4f(lit(albedo, n, reach), 1.0);

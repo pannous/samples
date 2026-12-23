@@ -377,8 +377,8 @@ fn sample_rect(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
 
 // Four bilinear taps across the pixel footprint. A hard cut of the top mip is what
 // made the needle cards sparkle; the average is the coverage a mip would store.
-fn sample_leaf(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
-	let span = max(length(dpdx(uv)), length(dpdy(uv))) * max(size.x, size.y);
+fn sample_leaf(uv: vec2f, footprint: f32, origin: vec2f, size: vec2f) -> vec4f {
+	let span = footprint * max(size.x, size.y);
 	if (span <= 1.5) { return sample_rect(uv, origin, size); }
 	let step = span / (2.0 * max(size.x, size.y));
 	let a = sample_rect(uv + vec2f(-step, -step), origin, size);
@@ -386,11 +386,6 @@ fn sample_leaf(uv: vec2f, origin: vec2f, size: vec2f) -> vec4f {
 	let c = sample_rect(uv + vec2f(-step, step), origin, size);
 	let d = sample_rect(uv + vec2f(step, step), origin, size);
 	return (a + b + c + d) * 0.25;
-}
-
-fn keeps_leaf(alpha: f32, limit: f32) -> bool {
-	let band = max(fwidth(alpha), 0.02);
-	return smoothstep(limit - band, limit + band, alpha) >= 0.5;
 }
 
 fn to_linear(c: vec3f) -> vec3f { return pow(max(c, vec3f(0.0)), vec3f(2.2)); }
@@ -515,7 +510,7 @@ fn impostor_lit(here: Corner, reach: f32) -> vec4f {
 	let c0 = sample_impostor(here.spot, impostor_origin(kind, u32(pick.x), 0u));
 	let c1 = sample_impostor(here.spot, impostor_origin(kind, u32(pick.y), 0u));
 	let color = blend_coverage(c0, c1, pick.z);
-	if (!keeps_leaf(color.a, 0.5)) { discard; }
+	if (color.a < 0.5) { discard; }
 	let n0 = sample_impostor(here.spot, impostor_origin(kind, u32(pick.x), 1u)).rgb * 2.0 - 1.0;
 	let n1 = sample_impostor(here.spot, impostor_origin(kind, u32(pick.y), 1u)).rgb * 2.0 - 1.0;
 	let w0 = c0.a * (1.0 - pick.z);
@@ -531,6 +526,11 @@ fn impostor_lit(here: Corner, reach: f32) -> vec4f {
 }
 
 @fragment fn main(here: Corner) -> @location(0) vec4f {
+	// a derivative compares neighbouring pixels, so it is taken before any branch they may part at
+	let across = dpdx(here.world);
+	let down = dpdy(here.world);
+	let spot_across = dpdx(here.spot);
+	let spot_down = dpdy(here.spot);
 	if (here.mark.x < 0.5) {
 		if ($study > 0.5) { return study_ground(here.spot); }
 		let look = ray(here.spot);
@@ -543,9 +543,7 @@ fn impostor_lit(here: Corner, reach: f32) -> vec4f {
 	}
 	if (here.mark.x > 2.5) {
 		let toward = normalize($eye - here.world);
-		let dx = dpdx(here.world);
-		let dy = dpdy(here.world);
-		let crossed = cross(dx, dy);
+		let crossed = cross(across, down);
 		let span = length(crossed);
 		var facing = here.normal;
 		if (length(facing) < 0.2) {
@@ -559,8 +557,8 @@ fn impostor_lit(here: Corner, reach: f32) -> vec4f {
 		var albedo: vec3f;
 		if (here.mark.z > 0.5) {
 			let tile = SHADES[tile_at];
-			let leaf = sample_leaf(here.spot, tile.xy, tile.zw);
-			if (!keeps_leaf(leaf.a, leaf_shade.w)) { discard; }
+			let leaf = sample_leaf(here.spot, max(length(spot_across), length(spot_down)), tile.xy, tile.zw);
+			if (leaf.a < leaf_shade.w) { discard; }
 			albedo = to_linear(leaf.rgb * leaf_shade.rgb);
 		} else {
 			let uv = vec2f(here.spot.x, here.spot.y * bark.w);
@@ -568,11 +566,7 @@ fn impostor_lit(here: Corner, reach: f32) -> vec4f {
 			let color = sample_rect(uv, tile.xy, tile.zw);
 			let ntile = SHADES[tile_at + 2u];
 			let mapped = sample_rect(uv, ntile.xy, ntile.zw).xyz * 2.0 - 1.0;
-			let q1 = dx;
-			let q2 = dy;
-			let st1 = dpdx(uv);
-			let st2 = dpdy(uv);
-			let t = normalize(q1 * st2.y - q2 * st1.y);
+			let t = normalize(across * spot_down.y - down * spot_across.y);
 			let b = normalize(cross(facing, t));
 			facing = normalize(t * mapped.x + b * mapped.y + facing * mapped.z);
 			albedo = to_linear(color.rgb * bark.rgb);
@@ -657,7 +651,7 @@ on frame {
 tree_folder = program.folder + "/ez_trees/hero/"
 stems = ["pine_medium", "oak_medium", "aspen_medium", "ash_medium"]
 kits: [TreeMesh] = []
-norms = []
+norms: list<list<float>> = []
 for stem in stems {
 	fine = tree_mesh(tree_folder + stem + ".eztree")
 	coarse = tree_mesh(tree_folder + stem + "_coarse.eztree")
