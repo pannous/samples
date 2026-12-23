@@ -1,20 +1,21 @@
 #!/usr/bin/env warp
 use tasks
-# The parallel let, from Bend: `a b = f(x) g(y)` runs both calls at the same time and names their values. Natively
-# each call but the last goes to a task while a core is free, and the calls run one after the other once all are busy,
-# so a recursive split forks only its top levels.
+# Two calls side by side: `go` starts one as a task, the program computes the other, `await` takes the task's value.
 
 # the sum of 0 … 1023, split in halves down to single numbers
 sum(depth: int, x: int): int := {
 	if depth == 0 { return x }
-	left right = sum(depth - 1, x * 2) sum(depth - 1, x * 2 + 1)
-	left + right
+	left = go sum(depth - 1, x * 2)
+	right = sum(depth - 1, x * 2 + 1)
+	await(left) + right
 }
 print "sum of 0 … 1023: ${sum(10, 0)}"
 
 # two different calls side by side
 square(n) := n * n
 cube(n) := n * n * n
-s c = square(12) cube(5)
+squared = go square(12)
+c = cube(5)
+s = await squared
 print "12² = ${s}, 5³ = ${c}"
 s + c

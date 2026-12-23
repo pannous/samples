@@ -51,11 +51,11 @@ go {
 	done = true
 }
 # a task that waits until done holds
-finished = after done return count
+finished = go { wait { done }; count }
 print await finished
 
 # a cancelled task falls back
 shared never = false
-waiting = after never return "late"
+waiting = go { wait { never }; "late" }
 cancel waiting
 print await waiting or "cancelled"

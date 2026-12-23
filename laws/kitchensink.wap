@@ -331,7 +331,7 @@ test bumps == 1
 const LIMIT = 3
 test LIMIT == 3
 public static fun answer() := 42
-private bonus = 8
+bonus = 8
 test answer() + bonus == 50
 
 # ---- sum types
