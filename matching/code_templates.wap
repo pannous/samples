@@ -1,4 +1,5 @@
 #!/usr/bin/env warp
+use code
 # Code templates: data(…) with holes matches code in a pattern and builds code in a template
 
 # a pattern's holes bind the code at their place, a template's holes splice it back
