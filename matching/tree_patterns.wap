@@ -1,5 +1,6 @@
 #!/usr/bin/env warp
 # Tree patterns: find shapes at any depth of nested data, name patterns, check data against a schema
+use json
 
 page = {top: {logo: {type: "image", src: "logo.png"}}, body: [{type: "text"}, {type: "image", src: "cat.jpg", alt: "a cat"}]}
 
@@ -15,6 +16,6 @@ print match ["tag", "red", 1] { Tagged => label; _ => "none" }
 
 # a schema is a pattern of types; `debug?:` may be missing, `as` converts field by field
 pattern Config = {port: int, host: text, debug?: bool}
-loaded = json('{"port": 8080, "host": "localhost"}')
+loaded = parse_json('{"port": 8080, "host": "localhost"}')
 print loaded is Config                            // yes
 print {port: "80", host: "x"} as Config           # {port:80 host:"x"}

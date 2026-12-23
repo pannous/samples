@@ -27,7 +27,7 @@ go {
 square(x) := { sleep(100ms); x * x }
 jobs = []
 for i in 1 to 5 { jobs.add(go square(i)) }
-print await all jobs
+print (await all jobs)
 
 # a race: await any gives the first task to finish
 slow() := go { sleep(200ms); "slow" }
