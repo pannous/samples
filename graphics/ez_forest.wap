@@ -24,6 +24,7 @@ use os
 use shaders
 use lib.host.native.window
 use time
+use window
 
 SIDE = 1000
 EYE_Y = 21.7
@@ -644,7 +645,7 @@ on frame {
 	if held == Key.d or held == Key.right { side = WALK }
 	if held == Key.a or held == Key.left { side = -WALK }
 	walk(ahead, side)
-	if window_possible() or not ("still" in args) { view = painted(window_width(), window_height()) }
+	if window_possible() or not ("still" in args) { view = painted(window.width, window.height) }
 }
 
 // The near band is the medium preset tree_study draws. Birch is aspen, autumn is ash.
