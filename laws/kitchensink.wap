@@ -356,7 +356,7 @@ tally = Counter{v: 6}
 test tally.twice() == 12 and tally.half() == 3
 text.shout() := upper(self) + "!"
 test "hey".shout() == "HEY!"
-class Badge { owner: text; format as text := "badge of " + owner }
+class Badge { owner: text; text() := "badge of " + owner }
 test "\(Badge("Bo"))" == "badge of Bo"
 test [1 2 3] is list of int
 test not ([1 "a"] is list of int)
