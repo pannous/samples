@@ -233,7 +233,7 @@ describe(n: int) := "int"
 describe(t: text) := "text"
 test describe(3) == "int" and describe("a") == "text"
 divmod(p, q) := (p ÷ q, p % q)
-(quotient, remainder) = divmod(17, 5)
+quotient, remainder = divmod(17, 5)
 test quotient == 3 and remainder == 2
 lo, hi = 1, 2
 lo, hi = hi, lo + hi
@@ -272,7 +272,7 @@ test tripled(2) == 6
 test area.params == ["w" "h"]
 @pure sqr(x) := x * x
 test sqr(4) == 16
-fast machine_square(k) := k * k
+machine_square(k: i64) := k * k
 test machine_square(5) == 25
 sample() as int := 7
 sample() as text := "seven"
@@ -413,6 +413,7 @@ test zip([1 2], [3 4]) == [[1 3] [2 4]]
 use json
 test to_json({answer: 42}) == '{"answer":42}'
 use markup
+use tasks
 test to_html(div { p{"x"} }) == "<div><p>x</p></div>"
 
 # ---- more events and signals: once, on set, derived values, stored values
