@@ -39,7 +39,7 @@ combined(list, fn: function, initial) := {
 numbers = [1, 2, 3, 4, 5]
 
 # Method chaining style: square applies to all numbers (broadcasting, no map needed)
-result = (square all numbers).filter(x => x > 5).reduce((a, b) => a + b, 0)
+result = (square all numbers).filter(x => x > 5).fold(0, (a, b) => a + b)
 
 # Nested calls read inside out
 result = sum(kept(square numbers, x => x > 5))
