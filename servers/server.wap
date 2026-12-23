@@ -1,27 +1,31 @@
-#!/usr/bin/env warp
-# One source for a server and its page: `warp serve samples/servers/server.warp` (or `warp samples/servers/server.warp`), then open
-# http://localhost:8080/. The playground runs it as one page, the table in IndexedDB.
-# Curl probe (skips paths that need open core cards): scripts/samples_check.sh
+#!/usr/bin/env wap
+# A server and its page in one source: `wap samples/servers/server.wap`, then open http://localhost:8080/
+use router
+use web
+use storage
 class User{name: text}
-stored users: [User]                       # the table users, kept on the server in server.database.sqlite
+stored users: [User]                       # the table users, kept beside the program in server.database.sqlite
+if count(users) == 0 { users.add(User("Ann")); users.add(User("Bo")) }
 
-# a server function runs on the server; the page asks it with POST /rpc/user_count
-server def user_count() {
-	global users
-	if count(users) == 0 { users.add(User("Ann")); users.add(User("Bo")) }
-	count(users)
+# what the api tells of a user
+told(user: User) := {id: user.id, name: user.name}
+
+get "/api/users" { users.map(told) }       # data for anyone: GET /api/users
+# a user from the request: after `curl -d Cy localhost:8080/api/users` the list has Cy
+post "/api/users" { users.add(User(request.body)); "added" }
+# a typed parameter: GET /api/users/2 is {"id":2,"name":"Bo"}, a user nobody has is a 404
+get "/api/users/:id:int" {
+	if id > count(users) {
+		status 404
+		return "no user ${id}"
+	}
+	told(users#id)
 }
-
-get "/api/users" { users }                 # data for anyone: GET /api/users
-# a stored user from the request: `curl -d Cy localhost:8080/api/users` answers the new count, GET shows Cy
-post "/api/users" { users.add(User(request.body)); count(users) }
-# a typed parameter as a page route's: GET /api/users/2 is {"name":"Bo","id":2}, /api/users/9 a JSON 404
-get "/api/users/:id:int" { users#id }
-get "/api/newest" { last 2 of users }      # the two users added last
+get "/api/newest" { users.drop(count(users) - 2).map(told) }      # the two users added last
 
 route "/" {
 	div{
-		h1{ "Users: " + user_count() }
+		h1{ "Users: " + count(users) }
 		ul{
 			li{ a{ href: "/users/1" "the first" } }
 			li{ a{ href: "/users/2" "the second" } }
@@ -29,8 +33,7 @@ route "/" {
 	}
 }
 
-# a typed parameter; the block reads server data, so the server renders it for each request and the page asks
-# it again for each link it follows; nothing of the table but this name ships to the browser
+# the page of one user, made anew for each request; nothing of the table but this name reaches the browser
 route "/users/:id:int" {
 	div{
 		h1{ "User " + users#id.name }
@@ -38,5 +41,7 @@ route "/users/:id:int" {
 	}
 }
 
-# any other path, /users/abc too: the one page shows this (without it such a path answers 404)
+# any other path, /users/abc too, shows this page
 route "*" { p{ "no such page" } }
+
+serve()
