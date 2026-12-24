@@ -1,6 +1,6 @@
-# The little laws √2_irrational.wap cites, one for each kind of step. Each is an axiom until wap's provers prove it;
-# its comment says the fact. Each is shaped as its step reads, so `by` finds every value it needs in the step itself
-# and in the facts above it.
+# The little laws √2_irrational.wap cites, one for each kind of step: those about the reals are axioms, those about
+# whole numbers are proved. Each comment says the fact. Each law is shaped as its step reads, so `by` finds every value
+# it needs in the step itself and in the facts above it.
 use logic
 
 # d divides n: n is d times some whole number
@@ -24,18 +24,78 @@ axiom squaring(n: int, a: int, b: int, h: √n == a / b): n == a² / b²
 # multiplying both sides of n = a²/b² by b² clears the fraction
 axiom multiplication(c: int, n: int, a: int, h: n == a² / c): a² == n * c
 
-# --- whole numbers
+# --- whole numbers: how they multiply
+# the one fact taken as true here: the grouping of a product does not matter
+axiom regrouping(a: int, b: int, c: int): a * (b * c) == a * b * c
+law product_not_negative(a: int, b: int, ha: a >= 0, hb: b >= 0): a * b >= 0 := by auto
+law square_not_negative(x: int): 0 <= x * x := by auto
+law at_most_size(x: int): x <= abs(x) := by auto
+law minus_at_most_size(x: int): -x <= abs(x) := by auto
+law size_not_negative(x: int): 0 <= abs(x) := by auto
+law size_above_zero(x: int, nonzero: x != 0): 1 <= abs(x) := by auto
+law sizes_multiply(c: int, d: int, h: c * d == 0): abs(c) * abs(d) == 0 := by auto
+# a product is 0 only where one of its factors is
+law factor_zero(c: int, d: int, h: c * d == 0, nonzero: c != 0): d == 0 :=
+    abs(c) * abs(d) = 0 by sizes_multiply
+    1 <= abs(c) by size_above_zero
+    abs(c) - 1 >= 0 by arithmetic
+    abs(d) >= 0 by size_not_negative
+    (abs(c) - 1) * abs(d) >= 0 by product_not_negative
+    d <= abs(d) by at_most_size
+    -d <= abs(d) by minus_at_most_size
+    d = 0 by arithmetic
+# 0 <= (1 - r)² bounds r from above
+law root_zero(r: int, h: r * r == 0, low: 0 <= r): r == 0 :=
+    0 <= (1 - r) * (1 - r) by square_not_negative
+    2 * r <= 1 by arithmetic
+    2 * r = 0 by arithmetic
+    r = 0 by arithmetic
+
+# --- even numbers
+law halves(n: int): n == 2 * (n ÷ 2) + n % 2 := by arithmetic
+law rest_not_negative(n: int): 0 <= n % 2 := by arithmetic
+law rest_at_most_one(n: int): n % 2 <= 1 := by arithmetic
+# an even number is twice its half
+law twice_half(n: int, h: even(n)): n == 2 * (n ÷ 2) := by halves
 # twice a number is even
-axiom two_x_is_even(x: int, y: int, h: x == 2 * y): even(x)
-# a number whose square is even is even
-axiom even_square(x: int, h: even(x²)): even(x)
+law two_x_is_even(x: int, y: int, h: x == 2 * y): even(x) := by arithmetic
+# 2 divides an even number
+law even_divisor(n: int, h: even(n)): 2 ∣ n := by arithmetic
 # an even number is twice some number
 axiom definition_of_even(n: int, h: even(n)): Exists(int, (k: int) => Equal(bool, n == 2 * k, yes))
+
+# --- a number whose square is even is even: x = 2q + r makes x² = 2m + r², so r² is 0, and so is r
+law square_of_sum(x: int, q: int, r: int, h: x == 2 * q + r): x² == 2 * (2 * q * q + 2 * q * r) + r * r := by arithmetic
+law square_at_most(r: int, low: 0 <= r, high: r <= 1): r * r <= r :=
+    1 - r >= 0 by arithmetic
+    r >= 0 by arithmetic
+    (1 - r) * r >= 0 by product_not_negative
+    r * r <= r by arithmetic
+law no_rest(k: int, m: int, r: int, h: 2 * k == 2 * m + r, low: 0 <= r, high: r <= 1): r == 0 := by arithmetic
+law even_rest(n: int, m: int, r: int, h: n == 2 * m + r * r, low: 0 <= r, high: r <= 1, n_even: even(n)): r == 0 :=
+    n = 2 * (n ÷ 2) by twice_half
+    r * r <= r by square_at_most
+    0 <= r * r by square_not_negative
+    2 * (n ÷ 2) = 2 * m + r * r by arithmetic
+    r * r <= 1 by arithmetic
+    r * r = 0 by no_rest
+    r = 0 by root_zero
+law even_square(x: int, h: even(x²)): even(x) :=
+    x = 2 * (x ÷ 2) + x % 2 by halves
+    x² = 2 * (2 * (x ÷ 2) * (x ÷ 2) + 2 * (x ÷ 2) * (x % 2)) + (x % 2) * (x % 2) by square_of_sum
+    0 <= x % 2 by rest_not_negative
+    x % 2 <= 1 by rest_at_most_one
+    x % 2 = 0 by even_rest
+    even x by arithmetic
+
+# --- equations
 # a = 2k put into a² = y gives 4k² = y
-axiom substitution(y: int, k: int, a: int, h: a² == y, hk: a == 2 * k): 4 * k² == y
+law substitution(y: int, k: int, a: int, h: a² == y, hk: a == 2 * k): 4 * k² == y := by arithmetic
 # the common factor 2 of 4y = 2x cancels: x = 2y
-axiom cancellation(c: int, x: int, y: int, h: c * c * y == c * x, nonzero: c != 0): x == c * y
-# 2 divides an even number
-axiom even_divisor(n: int, h: even(n)): 2 ∣ n
+law cancellation(c: int, x: int, y: int, h: c * c * y == c * x, nonzero: c != 0): x == c * y :=
+    c * (c * y) = c * c * y by regrouping
+    c * (x - c * y) = 0 by arithmetic
+    x - c * y = 0 by factor_zero
+    x = c * y by arithmetic
 # numbers in lowest terms have no common factor 2
 axiom common_factor(a: int, b: int, h: coprime(a, b), ha: 2 ∣ a, hb: 2 ∣ b): False
